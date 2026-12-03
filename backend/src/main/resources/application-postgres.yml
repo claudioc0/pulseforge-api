@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/pulseforge}
+    driver-class-name: org.postgresql.Driver
+    username: ${DB_USER:pulseforge}
+    password: ${DB_PASSWORD:pulseforge_dev_password}
+  h2:
+    console:
+      enabled: false
