@@ -21,11 +21,12 @@ public final class GetProgressSummaryUseCase implements GetProgressSummaryInputP
     }
 
     @Override
-    public ProgressSummary execute() {
+    public ProgressSummary execute(UUID userId) {
+        Objects.requireNonNull(userId, "userId must not be null");
         Instant now = Instant.now();
         LocalDate todayUtc = LocalDate.ofInstant(now, ZoneOffset.UTC);
 
-        List<WorkoutSession> allSessions = sessionRepository.findAllOrderByCompletedAtDesc();
+        List<WorkoutSession> allSessions = sessionRepository.findAllByUserIdOrderByCompletedAtDesc(userId);
 
         int streak = ProgressCalculator.calculateCurrentStreakDays(allSessions, todayUtc);
         double sevenDayVolume = ProgressCalculator.calculateLastSevenDaysVolumeKg(allSessions, now);
@@ -38,7 +39,6 @@ public final class GetProgressSummaryUseCase implements GetProgressSummaryInputP
                 .sorted()
                 .toList();
 
-        // Build historical 1RM leaderboard across all logged sessions
         Map<String, MutableRecord> map = new LinkedHashMap<>();
         for (WorkoutSession session : allSessions) {
             for (ExerciseSet set : session.getCompletedSets()) {

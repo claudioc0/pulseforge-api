@@ -21,9 +21,10 @@ public final class UpdateWorkoutUseCase implements UpdateWorkoutInputPort {
     @Override
     public Workout execute(UpdateWorkoutCommand command) {
         Objects.requireNonNull(command, "command must not be null");
+        Objects.requireNonNull(command.userId(), "command.userId must not be null");
         Objects.requireNonNull(command.id(), "command.id must not be null");
 
-        Workout existing = workoutRepository.findById(command.id())
+        Workout existing = workoutRepository.findByIdAndUserId(command.id(), command.userId())
                 .orElseThrow(() -> new WorkoutNotFoundException(command.id()));
 
         List<ExerciseSet> updatedSets = mapToExerciseSets(command.sets());

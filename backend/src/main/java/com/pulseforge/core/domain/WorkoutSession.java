@@ -6,12 +6,12 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Aggregate root representing an actually executed workout session.
- * Captures duration, lifted sets, total volume, and peak 1RM metrics.
+ * Aggregate root representing an actually executed workout session owned by an athlete (userId).
  */
 public final class WorkoutSession {
 
     private final UUID id;
+    private final UUID userId;
     private final UUID workoutId;
     private final String workoutName;
     private final int durationSeconds;
@@ -20,6 +20,7 @@ public final class WorkoutSession {
 
     private WorkoutSession(
             UUID id,
+            UUID userId,
             UUID workoutId,
             String workoutName,
             int durationSeconds,
@@ -27,6 +28,7 @@ public final class WorkoutSession {
             Instant completedAt
     ) {
         this.id = id;
+        this.userId = userId;
         this.workoutId = workoutId;
         this.workoutName = workoutName.trim();
         this.durationSeconds = durationSeconds;
@@ -35,16 +37,19 @@ public final class WorkoutSession {
     }
 
     public static WorkoutSession log(
+            UUID userId,
             UUID workoutId,
             String workoutName,
             int durationSeconds,
             List<ExerciseSet> completedSets,
             Instant completedAt
     ) {
+        Objects.requireNonNull(userId, "userId must not be null");
         validate(workoutName, durationSeconds, completedSets);
         Instant resolvedCompletedAt = completedAt != null ? completedAt : Instant.now();
         return new WorkoutSession(
                 UUID.randomUUID(),
+                userId,
                 workoutId,
                 workoutName,
                 durationSeconds,
@@ -55,6 +60,7 @@ public final class WorkoutSession {
 
     public static WorkoutSession reconstitute(
             UUID id,
+            UUID userId,
             UUID workoutId,
             String workoutName,
             int durationSeconds,
@@ -62,9 +68,10 @@ public final class WorkoutSession {
             Instant completedAt
     ) {
         Objects.requireNonNull(id, "id must not be null");
+        Objects.requireNonNull(userId, "userId must not be null");
         validate(workoutName, durationSeconds, completedSets);
         Objects.requireNonNull(completedAt, "completedAt must not be null");
-        return new WorkoutSession(id, workoutId, workoutName, durationSeconds, completedSets, completedAt);
+        return new WorkoutSession(id, userId, workoutId, workoutName, durationSeconds, completedSets, completedAt);
     }
 
     public double totalVolumeKg() {
@@ -88,6 +95,7 @@ public final class WorkoutSession {
     }
 
     public UUID getId() { return id; }
+    public UUID getUserId() { return userId; }
     public UUID getWorkoutId() { return workoutId; }
     public String getWorkoutName() { return workoutName; }
     public int getDurationSeconds() { return durationSeconds; }

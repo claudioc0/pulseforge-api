@@ -15,6 +15,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -24,7 +26,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/workouts")
-@Tag(name = "Workouts", description = "Gestão de fichas/sessões de treino e métricas de sobrecarga")
+@Tag(name = "Workouts", description = "Gestão isolada por atleta de fichas de treino e métricas de sobrecarga")
 public class WorkoutController {
 
     private final CreateWorkoutInputPort createWorkoutInputPort;
@@ -48,12 +50,16 @@ public class WorkoutController {
     }
 
     @PostMapping
-    @Operation(summary = "Cria um novo treino", responses = {
+    @Operation(summary = "Cria um novo treino para o atleta autenticado", responses = {
             @ApiResponse(responseCode = "201", description = "Treino criado com sucesso"),
             @ApiResponse(responseCode = "400", description = "Dados de entrada inválidos (ProblemDetail)")
     })
-    public ResponseEntity<WorkoutResponse> createWorkout(@RequestBody @Valid CreateWorkoutRequest request) {
-        CreateWorkoutCommand command = toCreateCommand(request);
+    public ResponseEntity<WorkoutResponse> createWorkout(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestBody @Valid CreateWorkoutRequest request
+    ) {
+        UUID userId = extractUserId(jwt);
+        CreateWorkoutCommand command = toCreateCommand(userId, request);
         Workout created = createWorkoutInputPort.execute(command);
         WorkoutResponse response = WorkoutResponse.from(created);
 
@@ -67,50 +73,54 @@ public class WorkoutController {
     }
 
     @GetMapping
-    @Operation(summary = "Lista treinos de forma paginada (ordenados do mais recente ao mais antigo)")
+    @Operation(summary = "Lista treinos do atleta autenticado de forma paginada")
     public ResponseEntity<PageResponse<WorkoutResponse>> listWorkouts(
+            @AuthenticationPrincipal Jwt jwt,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-        PageResult<Workout> result = listWorkoutsInputPort.execute(new PageQuery(page, size));
+        UUID userId = extractUserId(jwt);
+        PageResult<Workout> result = listWorkoutsInputPort.execute(userId, new PageQuery(page, size));
         return ResponseEntity.ok(PageResponse.from(result, WorkoutResponse::from));
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Busca um treino pelo seu identificador UUID", responses = {
-            @ApiResponse(responseCode = "200", description = "Treino encontrado"),
-            @ApiResponse(responseCode = "404", description = "Treino não encontrado (ProblemDetail)")
-    })
-    public ResponseEntity<WorkoutResponse> getWorkoutById(@PathVariable UUID id) {
-        Workout workout = getWorkoutByIdInputPort.execute(id);
+    @Operation(summary = "Busca um treino do atleta autenticado pelo UUID")
+    public ResponseEntity<WorkoutResponse> getWorkoutById(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID id
+    ) {
+        Workout workout = getWorkoutByIdInputPort.execute(extractUserId(jwt), id);
         return ResponseEntity.ok(WorkoutResponse.from(workout));
     }
 
     @PutMapping("/{id}")
-    @Operation(summary = "Atualiza completamente um treino existente", responses = {
-            @ApiResponse(responseCode = "200", description = "Treino atualizado com sucesso"),
-            @ApiResponse(responseCode = "404", description = "Treino não encontrado (ProblemDetail)")
-    })
+    @Operation(summary = "Atualiza completamente um treino do atleta autenticado")
     public ResponseEntity<WorkoutResponse> updateWorkout(
+            @AuthenticationPrincipal Jwt jwt,
             @PathVariable UUID id,
             @RequestBody @Valid UpdateWorkoutRequest request
     ) {
-        UpdateWorkoutCommand command = toUpdateCommand(id, request);
+        UpdateWorkoutCommand command = toUpdateCommand(extractUserId(jwt), id, request);
         Workout updated = updateWorkoutInputPort.execute(command);
         return ResponseEntity.ok(WorkoutResponse.from(updated));
     }
 
     @DeleteMapping("/{id}")
-    @Operation(summary = "Remove um treino existente", responses = {
-            @ApiResponse(responseCode = "204", description = "Treino removido com sucesso"),
-            @ApiResponse(responseCode = "404", description = "Treino não encontrado (ProblemDetail)")
-    })
-    public ResponseEntity<Void> deleteWorkout(@PathVariable UUID id) {
-        deleteWorkoutInputPort.execute(id);
+    @Operation(summary = "Remove um treino do atleta autenticado")
+    public ResponseEntity<Void> deleteWorkout(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID id
+    ) {
+        deleteWorkoutInputPort.execute(extractUserId(jwt), id);
         return ResponseEntity.noContent().build();
     }
 
-    private CreateWorkoutCommand toCreateCommand(CreateWorkoutRequest request) {
+    private UUID extractUserId(Jwt jwt) {
+        return UUID.fromString(jwt.getSubject());
+    }
+
+    private CreateWorkoutCommand toCreateCommand(UUID userId, CreateWorkoutRequest request) {
         List<CreateWorkoutCommand.ExerciseSetCommand> setCommands = request.sets().stream()
                 .map(s -> new CreateWorkoutCommand.ExerciseSetCommand(
                         s.exerciseName(),
@@ -119,10 +129,10 @@ public class WorkoutController {
                         s.restSeconds()
                 ))
                 .toList();
-        return new CreateWorkoutCommand(request.name(), request.description(), setCommands);
+        return new CreateWorkoutCommand(userId, request.name(), request.description(), setCommands);
     }
 
-    private UpdateWorkoutCommand toUpdateCommand(UUID id, UpdateWorkoutRequest request) {
+    private UpdateWorkoutCommand toUpdateCommand(UUID userId, UUID id, UpdateWorkoutRequest request) {
         List<UpdateWorkoutCommand.ExerciseSetCommand> setCommands = request.sets().stream()
                 .map(s -> new UpdateWorkoutCommand.ExerciseSetCommand(
                         s.exerciseName(),
@@ -131,6 +141,6 @@ public class WorkoutController {
                         s.restSeconds()
                 ))
                 .toList();
-        return new UpdateWorkoutCommand(id, request.name(), request.description(), setCommands);
+        return new UpdateWorkoutCommand(userId, id, request.name(), request.description(), setCommands);
     }
 }

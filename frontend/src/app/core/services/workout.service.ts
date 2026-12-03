@@ -11,13 +11,14 @@ import {
   SaveWorkoutPayload,
   Workout
 } from '../models/workout.model';
+import { API_BASE_URL } from '../config/api.config';
 
 @Injectable({
   providedIn: 'root'
 })
 export class WorkoutService {
   private readonly http = inject(HttpClient);
-  private readonly apiRoot = 'http://localhost:8080/api/v1';
+  private readonly apiRoot = API_BASE_URL;
 
   listWorkouts(page = 0, size = 20): Observable<PageResponse<Workout>> {
     const params = new HttpParams().set('page', page).set('size', size);

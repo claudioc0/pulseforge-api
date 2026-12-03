@@ -16,11 +16,12 @@ public final class DeleteWorkoutUseCase implements DeleteWorkoutInputPort {
     }
 
     @Override
-    public void execute(UUID id) {
+    public void execute(UUID userId, UUID id) {
+        Objects.requireNonNull(userId, "userId must not be null");
         Objects.requireNonNull(id, "id must not be null");
-        if (!workoutRepository.existsById(id)) {
+        if (!workoutRepository.existsByIdAndUserId(id, userId)) {
             throw new WorkoutNotFoundException(id);
         }
-        workoutRepository.deleteById(id);
+        workoutRepository.deleteByIdAndUserId(id, userId);
     }
 }

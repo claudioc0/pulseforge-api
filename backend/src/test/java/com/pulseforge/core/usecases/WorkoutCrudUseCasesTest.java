@@ -18,6 +18,8 @@ import static org.mockito.Mockito.*;
 @DisplayName("Workout Read, Update & Delete Use Cases")
 class WorkoutCrudUseCasesTest {
 
+    private static final UUID USER_ID = User.DEMO_USER_ID;
+
     private WorkoutRepository workoutRepository;
     private GetWorkoutByIdUseCase getWorkoutByIdUseCase;
     private ListWorkoutsUseCase listWorkoutsUseCase;
@@ -34,37 +36,38 @@ class WorkoutCrudUseCasesTest {
     }
 
     @Test
-    @DisplayName("GetWorkoutByIdUseCase should throw WorkoutNotFoundException when absent")
+    @DisplayName("GetWorkoutByIdUseCase should throw WorkoutNotFoundException when absent for user")
     void shouldThrowWhenWorkoutNotFoundById() {
         UUID id = UUID.randomUUID();
-        when(workoutRepository.findById(id)).thenReturn(Optional.empty());
+        when(workoutRepository.findByIdAndUserId(id, USER_ID)).thenReturn(Optional.empty());
 
         assertThatExceptionOfType(WorkoutNotFoundException.class)
-                .isThrownBy(() -> getWorkoutByIdUseCase.execute(id))
+                .isThrownBy(() -> getWorkoutByIdUseCase.execute(USER_ID, id))
                 .withMessageContaining(id.toString());
     }
 
     @Test
-    @DisplayName("ListWorkoutsUseCase should return paginated workouts")
+    @DisplayName("ListWorkoutsUseCase should return paginated workouts for user")
     void shouldReturnPaginatedWorkouts() {
-        Workout sample = Workout.create("Leg Day", null, List.of(new ExerciseSet("Squat", 5, 100.0, 120)));
+        Workout sample = Workout.create(USER_ID, "Leg Day", null, List.of(new ExerciseSet("Squat", 5, 100.0, 120)));
         PageQuery query = new PageQuery(0, 10);
-        when(workoutRepository.findAll(query)).thenReturn(new PageResult<>(List.of(sample), 0, 10, 1, 1));
+        when(workoutRepository.findAllByUserId(USER_ID, query)).thenReturn(new PageResult<>(List.of(sample), 0, 10, 1, 1));
 
-        PageResult<Workout> result = listWorkoutsUseCase.execute(query);
+        PageResult<Workout> result = listWorkoutsUseCase.execute(USER_ID, query);
 
         assertThat(result.items()).hasSize(1);
         assertThat(result.totalElements()).isEqualTo(1);
     }
 
     @Test
-    @DisplayName("UpdateWorkoutUseCase should update existing workout and preserve ID")
+    @DisplayName("UpdateWorkoutUseCase should update existing workout and preserve ID and userId")
     void shouldUpdateExistingWorkout() {
-        Workout existing = Workout.create("Push V1", "Initial", List.of(new ExerciseSet("Bench", 8, 70.0, 90)));
-        when(workoutRepository.findById(existing.getId())).thenReturn(Optional.of(existing));
+        Workout existing = Workout.create(USER_ID, "Push V1", "Initial", List.of(new ExerciseSet("Bench", 8, 70.0, 90)));
+        when(workoutRepository.findByIdAndUserId(existing.getId(), USER_ID)).thenReturn(Optional.of(existing));
         when(workoutRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         var cmd = new UpdateWorkoutCommand(
+                USER_ID,
                 existing.getId(),
                 "Push V2",
                 "Progressed",
@@ -74,20 +77,21 @@ class WorkoutCrudUseCasesTest {
         Workout updated = updateWorkoutUseCase.execute(cmd);
 
         assertThat(updated.getId()).isEqualTo(existing.getId());
+        assertThat(updated.getUserId()).isEqualTo(USER_ID);
         assertThat(updated.getName()).isEqualTo("Push V2");
         assertThat(updated.totalVolumeKg()).isEqualTo(600.0);
         verify(workoutRepository).save(any(Workout.class));
     }
 
     @Test
-    @DisplayName("DeleteWorkoutUseCase should throw when workout does not exist")
+    @DisplayName("DeleteWorkoutUseCase should throw when workout does not belong to user")
     void shouldThrowOnDeleteWhenMissing() {
         UUID id = UUID.randomUUID();
-        when(workoutRepository.existsById(id)).thenReturn(false);
+        when(workoutRepository.existsByIdAndUserId(id, USER_ID)).thenReturn(false);
 
         assertThatExceptionOfType(WorkoutNotFoundException.class)
-                .isThrownBy(() -> deleteWorkoutUseCase.execute(id));
+                .isThrownBy(() -> deleteWorkoutUseCase.execute(USER_ID, id));
 
-        verify(workoutRepository, never()).deleteById(any());
+        verify(workoutRepository, never()).deleteByIdAndUserId(any(), any());
     }
 }

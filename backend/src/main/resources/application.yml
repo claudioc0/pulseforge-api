@@ -39,4 +39,7 @@ springdoc:
 
 pulseforge:
   cors:
-    allowed-origins: "http://localhost:4200"
+    allowed-origins: "${CORS_ALLOWED_ORIGINS:http://localhost:4200}"
+  security:
+    jwt-secret: "${JWT_SECRET:pulseforge-super-secret-hs256-signing-key-2026-portfolio}"
+    jwt-expiration-seconds: 86400

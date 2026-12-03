@@ -19,10 +19,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-/**
- * Persistence Adapter: implements the core {@link WorkoutRepository} output port
- * using Spring Data JPA. Responsible for mapping between domain objects and JPA entities.
- */
 @Component
 public class WorkoutPersistenceAdapter implements WorkoutRepository {
 
@@ -51,20 +47,20 @@ public class WorkoutPersistenceAdapter implements WorkoutRepository {
 
     @Override
     @Transactional(readOnly = true)
-    public Optional<Workout> findById(UUID id) {
-        return springDataWorkoutRepository.findById(id)
+    public Optional<Workout> findByIdAndUserId(UUID id, UUID userId) {
+        return springDataWorkoutRepository.findByIdAndUserId(id, userId)
                 .map(this::toDomain);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public PageResult<Workout> findAll(PageQuery pageQuery) {
+    public PageResult<Workout> findAllByUserId(UUID userId, PageQuery pageQuery) {
         PageRequest pageable = PageRequest.of(
                 pageQuery.page(),
                 pageQuery.size(),
                 Sort.by(Sort.Direction.DESC, "createdAt")
         );
-        Page<WorkoutEntity> page = springDataWorkoutRepository.findAll(pageable);
+        Page<WorkoutEntity> page = springDataWorkoutRepository.findAllByUserId(userId, pageable);
         List<Workout> items = page.getContent().stream()
                 .map(this::toDomain)
                 .toList();
@@ -80,19 +76,20 @@ public class WorkoutPersistenceAdapter implements WorkoutRepository {
 
     @Override
     @Transactional(readOnly = true)
-    public boolean existsById(UUID id) {
-        return springDataWorkoutRepository.existsById(id);
+    public boolean existsByIdAndUserId(UUID id, UUID userId) {
+        return springDataWorkoutRepository.existsByIdAndUserId(id, userId);
     }
 
     @Override
     @Transactional
-    public void deleteById(UUID id) {
-        springDataWorkoutRepository.deleteById(id);
+    public void deleteByIdAndUserId(UUID id, UUID userId) {
+        springDataWorkoutRepository.deleteByIdAndUserId(id, userId);
     }
 
     private WorkoutEntity toNewEntity(Workout workout) {
         WorkoutEntity entity = new WorkoutEntity(
                 workout.getId(),
+                workout.getUserId(),
                 workout.getName(),
                 workout.getDescription(),
                 workout.getCreatedAt(),
@@ -128,6 +125,7 @@ public class WorkoutPersistenceAdapter implements WorkoutRepository {
                 .toList();
         return Workout.reconstitute(
                 entity.getId(),
+                entity.getUserId(),
                 entity.getName(),
                 entity.getDescription(),
                 sets,

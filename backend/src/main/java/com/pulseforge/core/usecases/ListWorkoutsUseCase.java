@@ -7,6 +7,7 @@ import com.pulseforge.core.usecases.ports.ListWorkoutsInputPort;
 import com.pulseforge.core.usecases.ports.WorkoutRepository;
 
 import java.util.Objects;
+import java.util.UUID;
 
 public final class ListWorkoutsUseCase implements ListWorkoutsInputPort {
 
@@ -17,8 +18,9 @@ public final class ListWorkoutsUseCase implements ListWorkoutsInputPort {
     }
 
     @Override
-    public PageResult<Workout> execute(PageQuery pageQuery) {
+    public PageResult<Workout> execute(UUID userId, PageQuery pageQuery) {
+        Objects.requireNonNull(userId, "userId must not be null");
         Objects.requireNonNull(pageQuery, "pageQuery must not be null");
-        return workoutRepository.findAll(pageQuery);
+        return workoutRepository.findAllByUserId(userId, pageQuery);
     }
 }

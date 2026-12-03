@@ -9,6 +9,24 @@ import org.springframework.context.annotation.Configuration;
 public class WorkoutConfiguration {
 
     @Bean
+    public RegisterUserInputPort registerUserInputPort(
+            UserRepository userRepository,
+            PasswordHasher passwordHasher,
+            TokenProvider tokenProvider
+    ) {
+        return new RegisterUserUseCase(userRepository, passwordHasher, tokenProvider);
+    }
+
+    @Bean
+    public AuthenticateUserInputPort authenticateUserInputPort(
+            UserRepository userRepository,
+            PasswordHasher passwordHasher,
+            TokenProvider tokenProvider
+    ) {
+        return new AuthenticateUserUseCase(userRepository, passwordHasher, tokenProvider);
+    }
+
+    @Bean
     public CreateWorkoutInputPort createWorkoutInputPort(WorkoutRepository workoutRepository) {
         return new CreateWorkoutUseCase(workoutRepository);
     }

@@ -6,9 +6,8 @@ import java.util.Objects;
 import java.util.UUID;
 
 /**
- * Aggregate root representing a workout routine/session.
- * All business invariants are enforced at construction and update time.
- * This class has zero dependencies on any framework or external library.
+ * Aggregate root representing a workout routine owned by an athlete (userId).
+ * Zero dependencies on any framework or external library.
  */
 public final class Workout {
 
@@ -16,6 +15,7 @@ public final class Workout {
     private static final int MAX_DESCRIPTION_LENGTH = 500;
 
     private final UUID id;
+    private final UUID userId;
     private final String name;
     private final String description;
     private final List<ExerciseSet> sets;
@@ -24,6 +24,7 @@ public final class Workout {
 
     private Workout(
             UUID id,
+            UUID userId,
             String name,
             String description,
             List<ExerciseSet> sets,
@@ -31,6 +32,7 @@ public final class Workout {
             Instant updatedAt
     ) {
         this.id = id;
+        this.userId = userId;
         this.name = name.trim();
         this.description = description != null ? description.trim() : null;
         this.sets = List.copyOf(sets);
@@ -38,16 +40,18 @@ public final class Workout {
         this.updatedAt = updatedAt;
     }
 
-    public static Workout create(String name, String description, List<ExerciseSet> sets) {
+    public static Workout create(UUID userId, String name, String description, List<ExerciseSet> sets) {
+        Objects.requireNonNull(userId, "userId must not be null");
         validateName(name);
         validateDescription(description);
         validateSets(sets);
         Instant now = Instant.now();
-        return new Workout(UUID.randomUUID(), name, description, sets, now, now);
+        return new Workout(UUID.randomUUID(), userId, name, description, sets, now, now);
     }
 
     public static Workout reconstitute(
             UUID id,
+            UUID userId,
             String name,
             String description,
             List<ExerciseSet> sets,
@@ -55,19 +59,20 @@ public final class Workout {
             Instant updatedAt
     ) {
         Objects.requireNonNull(id, "id must not be null");
+        Objects.requireNonNull(userId, "userId must not be null");
         validateName(name);
         validateDescription(description);
         validateSets(sets);
         Objects.requireNonNull(createdAt, "createdAt must not be null");
         Instant resolvedUpdatedAt = updatedAt != null ? updatedAt : createdAt;
-        return new Workout(id, name, description, sets, createdAt, resolvedUpdatedAt);
+        return new Workout(id, userId, name, description, sets, createdAt, resolvedUpdatedAt);
     }
 
     public Workout update(String name, String description, List<ExerciseSet> sets) {
         validateName(name);
         validateDescription(description);
         validateSets(sets);
-        return new Workout(this.id, name, description, sets, this.createdAt, Instant.now());
+        return new Workout(this.id, this.userId, name, description, sets, this.createdAt, Instant.now());
     }
 
     public double totalVolumeKg() {
@@ -104,6 +109,7 @@ public final class Workout {
     }
 
     public UUID getId() { return id; }
+    public UUID getUserId() { return userId; }
     public String getName() { return name; }
     public String getDescription() { return description; }
     public List<ExerciseSet> getSets() { return sets; }
@@ -124,6 +130,6 @@ public final class Workout {
 
     @Override
     public String toString() {
-        return "Workout{id=" + id + ", name='" + name + "', sets=" + sets.size() + "}";
+        return "Workout{id=" + id + ", userId=" + userId + ", name='" + name + "', sets=" + sets.size() + "}";
     }
 }

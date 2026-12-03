@@ -17,9 +17,10 @@ public final class GetWorkoutByIdUseCase implements GetWorkoutByIdInputPort {
     }
 
     @Override
-    public Workout execute(UUID id) {
+    public Workout execute(UUID userId, UUID id) {
+        Objects.requireNonNull(userId, "userId must not be null");
         Objects.requireNonNull(id, "id must not be null");
-        return workoutRepository.findById(id)
+        return workoutRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new WorkoutNotFoundException(id));
     }
 }

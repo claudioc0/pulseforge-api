@@ -1,900 +1,1108 @@
-<div class="min-h-screen bg-[#070708] text-white flex flex-col lg:flex-row selection:bg-[#d4ea4b] selection:text-black">
+@if (!authService.isAuthenticated()) {
+  <!-- OBSIDIAN + VOLT STUDIO AUTHENTICATION GATE (Pure Product Copy) -->
+  <div class="min-h-screen bg-[#070708] text-white flex items-center justify-center p-5 selection:bg-[#d4ea4b] selection:text-black">
+    <div class="w-full max-w-[1000px] grid grid-cols-1 lg:grid-cols-12 rounded-[2.5rem] bg-[#101013] border border-white/[0.08] shadow-2xl overflow-hidden">
 
-  <!-- Minimalist Side Dock (Desktop) / Bottom Dock (Mobile) -->
-  <aside class="fixed bottom-0 inset-x-0 z-40 lg:static lg:w-20 border-t lg:border-t-0 lg:border-r border-white/[0.06] bg-[#09090b]/95 backdrop-blur-xl flex lg:flex-col items-center justify-around lg:justify-between py-3 lg:py-8 px-6 lg:px-0">
-    <div class="hidden lg:flex flex-col items-center gap-2">
-      <div class="w-11 h-11 rounded-2xl bg-[#16161a] border border-white/[0.08] flex items-center justify-center shadow-inner">
-        <span class="w-3 h-3 rounded-full bg-[#d4ea4b] shadow-[0_0_16px_#d4ea4b]"></span>
+      <!-- Left Poster Showcase -->
+      <div
+        class="lg:col-span-6 p-8 sm:p-11 flex flex-col justify-between relative overflow-hidden min-h-[340px]"
+        style="background: radial-gradient(circle at 80% 18%, rgba(212, 234, 75, 0.28), rgba(26, 30, 18, 0.7) 48%, #0b0b0e 90%);">
+
+        <div class="flex items-center justify-between">
+          <div class="inline-flex items-center gap-2.5">
+            <span class="w-3 h-3 rounded-full bg-[#d4ea4b] shadow-[0_0_14px_#d4ea4b]"></span>
+            <span class="font-display text-lg font-bold tracking-tight">PulseForge</span>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-[#d4ea4b]/15 text-[#d4ea4b] text-[11px] font-extrabold uppercase tracking-wider">
+            Performance Studio
+          </span>
+        </div>
+
+        <div class="my-8">
+          <p class="font-display text-6xl sm:text-7xl font-bold leading-none tracking-tighter text-white">
+            FORGE<br /><span class="text-[#d4ea4b]">YOUR PRs.</span>
+          </p>
+          <p class="mt-4 text-sm text-zinc-300/85 max-w-sm leading-relaxed">
+            Estruture suas fichas de treino, acompanhe sua consistência semanal e evolua suas cargas sessão após sessão.
+          </p>
+        </div>
+
+        <!-- 3 Product Highlights (Zero tech stack mentions) -->
+        <div class="grid grid-cols-3 gap-2.5 pt-2">
+          <div class="rounded-2xl bg-black/45 border border-white/[0.07] p-3">
+            <p class="font-display text-lg font-bold text-[#d4ea4b]">1RM</p>
+            <p class="text-[11px] text-zinc-400">Força máxima</p>
+          </div>
+          <div class="rounded-2xl bg-black/45 border border-white/[0.07] p-3">
+            <p class="font-display text-lg font-bold text-white">Streak</p>
+            <p class="text-[11px] text-zinc-400">Consistência</p>
+          </div>
+          <div class="rounded-2xl bg-black/45 border border-white/[0.07] p-3">
+            <p class="font-display text-lg font-bold text-white">Ao Vivo</p>
+            <p class="text-[11px] text-zinc-400">Timer & Séries</p>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <!-- 4 Minimal Navigation Icons -->
-    <nav class="flex lg:flex-col items-center gap-8 lg:gap-6">
-      <button
-        type="button"
-        (click)="activeNav.set('workouts')"
-        class="p-3 rounded-2xl transition relative"
-        [ngClass]="activeNav() === 'workouts' ? 'text-white bg-white/[0.07]' : 'text-zinc-500 hover:text-zinc-300'"
-        title="Workouts">
-        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="3" width="7" height="7" rx="2" />
-          <rect x="14" y="3" width="7" height="7" rx="2" />
-          <rect x="3" y="14" width="7" height="7" rx="2" />
-          <rect x="14" y="14" width="7" height="7" rx="2" />
-        </svg>
-      </button>
-
-      <button
-        type="button"
-        (click)="activeNav.set('consistency')"
-        class="p-3 rounded-2xl transition"
-        [ngClass]="activeNav() === 'consistency' ? 'text-white bg-white/[0.07]' : 'text-zinc-500 hover:text-zinc-300'"
-        title="Histórico de Sessões">
-        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
-          <rect x="3" y="4" width="18" height="17" rx="3" />
-          <path stroke-linecap="round" d="M8 2v4M16 2v4M3 10h18" />
-        </svg>
-      </button>
-
-      <button
-        type="button"
-        (click)="activeNav.set('analytics')"
-        class="p-3 rounded-2xl transition"
-        [ngClass]="activeNav() === 'analytics' ? 'text-white bg-white/[0.07]' : 'text-zinc-500 hover:text-zinc-300'"
-        title="Recordes & 1RM">
-        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 20V14M12 20V6M18 20V10" />
-        </svg>
-      </button>
-
-      <button
-        type="button"
-        (click)="openCreateModal()"
-        class="p-3 rounded-2xl text-zinc-500 hover:text-[#d4ea4b] hover:bg-[#d4ea4b]/10 transition"
-        title="Nova Ficha de Treino">
-        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
-        </svg>
-      </button>
-    </nav>
-
-    <button
-      type="button"
-      (click)="refreshAllData()"
-      class="hidden lg:flex w-10 h-10 rounded-full bg-[#141418] border border-white/[0.06] items-center justify-center text-zinc-500 hover:text-white transition"
-      title="Sincronizar com Spring Boot API">
-      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-      </svg>
-    </button>
-  </aside>
-
-  <!-- Main Workspace Container -->
-  <div class="flex-1 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-10 pt-7 pb-28 lg:py-9 grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
-
-    <!-- LEFT / CENTER COLUMN: OBSIDIAN BENTO GRID -->
-    <main class="xl:col-span-7 space-y-5">
-
-      <!-- Top Editorial Header -->
-      <header class="flex items-center justify-between gap-4 pb-1">
-        <div>
-          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">PulseForge Studio</p>
-          <h1 class="text-4xl sm:text-[2.75rem] font-extrabold tracking-tight text-white leading-none mt-1">
-            @if (activeNav() === 'workouts') { Workouts }
-            @else if (activeNav() === 'consistency') { History }
-            @else { Personal Records }
-          </h1>
-        </div>
-
-        <div class="flex items-center gap-3">
-          <button
-            type="button"
-            (click)="toggleFilter()"
-            class="w-12 h-12 rounded-full border flex items-center justify-center transition"
-            [ngClass]="searchFilterOpen() ? 'bg-white text-black border-white' : 'bg-[#17171b] border-white/[0.07] text-zinc-300 hover:bg-[#202026]'"
-            title="Filtrar exercícios ou treinos">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" d="M4 8h9M17 8h3M11 6v4M4 16h3M11 16h9M9 14v4" />
-            </svg>
-          </button>
-
-          <button
-            type="button"
-            (click)="openCreateModal()"
-            class="w-12 h-12 rounded-full bg-[#17171b] hover:bg-[#d4ea4b] hover:text-black border border-white/[0.07] text-white flex items-center justify-center transition duration-200"
-            title="Criar novo treino">
-            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" d="M12 5v14M5 12h14" />
-            </svg>
-          </button>
-        </div>
-      </header>
-
-      <!-- Unlocked PR Celebration Banner -->
-      @if (unlockedPRs().length > 0) {
-        <div
-          class="rounded-3xl border border-[#d4ea4b]/40 p-5 space-y-3 relative overflow-hidden"
-          style="background: radial-gradient(circle at 90% 10%, rgba(212, 234, 75, 0.25), #131510 75%);">
-          <div class="flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-              <span class="px-2.5 py-0.5 rounded-full bg-[#d4ea4b] text-black text-[11px] font-extrabold uppercase tracking-wider">
-                Novo PR Batido!
+      <!-- Right Auth Form & 1-Click Demo -->
+      <div class="lg:col-span-6 p-8 sm:p-11 flex flex-col justify-between bg-[#121216]">
+        <div class="space-y-6">
+          <div class="rounded-3xl bg-[#18181e] border border-[#d4ea4b]/25 p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#d4ea4b]">
+                Acesso Rápido
               </span>
-              <p class="text-sm font-bold text-white">Sessão salva com recorde pessoal de carga</p>
+              <span class="text-[11px] text-zinc-500">Demonstração</span>
             </div>
+            <p class="text-xs text-zinc-400 leading-relaxed">
+              Explore o aplicativo imediatamente com fichas completas, histórico de sessões e recordes já registrados.
+            </p>
             <button
               type="button"
-              (click)="dismissPRCelebration()"
-              class="text-zinc-400 hover:text-white text-xs font-bold">
-              ✕
+              [disabled]="authSubmitting()"
+              (click)="submitDemoAccess()"
+              class="w-full py-3.5 rounded-full bg-[#d4ea4b] hover:bg-[#dff35e] disabled:opacity-50 text-[#09090b] font-extrabold text-sm tracking-wide transition shadow-[0_6px_24px_rgba(212,234,75,0.2)]">
+              {{ authSubmitting() ? 'Entrando...' : '⚡ Entrar no Modo Demo' }}
             </button>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            @for (pr of unlockedPRs(); track pr.exerciseName) {
-              <div class="rounded-2xl bg-black/40 border border-white/[0.08] px-4 py-3 flex items-center justify-between">
-                <div class="min-w-0 pr-2">
-                  <p class="text-sm font-bold text-white truncate">{{ pr.exerciseName }}</p>
-                  <p class="text-xs text-zinc-400">{{ pr.repetitions }} reps × {{ pr.weightKg }} kg</p>
-                </div>
-                <div class="text-right shrink-0">
-                  <p class="font-display text-lg font-bold text-[#d4ea4b]">{{ pr.newOneRepMaxKg | number:'1.0-1' }} kg</p>
-                  <p class="text-[11px] text-emerald-300">+{{ pr.improvementKg | number:'1.0-1' }} kg 1RM</p>
-                </div>
-              </div>
-            }
+          <div class="relative flex items-center py-1">
+            <div class="flex-grow border-t border-white/[0.07]"></div>
+            <span class="shrink mx-3 text-[11px] uppercase tracking-widest text-zinc-500 font-semibold">ou sua conta</span>
+            <div class="flex-grow border-t border-white/[0.07]"></div>
           </div>
-        </div>
-      }
 
-      <!-- Collapsible Search Bar -->
-      @if (searchFilterOpen()) {
-        <div class="rounded-3xl bg-[#141417] border border-white/[0.08] px-5 py-3.5 flex items-center gap-3">
-          <svg class="w-4 h-4 text-zinc-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="7" />
-            <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
-          </svg>
-          <input
-            type="text"
-            [value]="searchQuery()"
-            (input)="onSearchInput($event)"
-            placeholder="Filtrar por rotina ou exercício (ex.: Supino, Agachamento, Push)..."
-            class="w-full bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none" />
-        </div>
-      }
+          <div class="grid grid-cols-2 p-1 rounded-full bg-[#19191f] border border-white/[0.06]">
+            <button
+              type="button"
+              (click)="authTab.set('login'); authError.set(null)"
+              class="py-2 rounded-full text-xs font-bold transition"
+              [ngClass]="authTab() === 'login' ? 'bg-white text-black' : 'text-zinc-400 hover:text-white'">
+              Entrar
+            </button>
+            <button
+              type="button"
+              (click)="authTab.set('register'); authError.set(null)"
+              class="py-2 rounded-full text-xs font-bold transition"
+              [ngClass]="authTab() === 'register' ? 'bg-white text-black' : 'text-zinc-400 hover:text-white'">
+              Criar Conta
+            </button>
+          </div>
 
-      <!-- API Connection Alert -->
-      @if (apiError()) {
-        <div class="rounded-3xl bg-rose-500/10 border border-rose-500/30 p-5 flex items-center justify-between gap-4">
-          <p class="text-sm text-rose-200">{{ apiError() }}</p>
-          <button
-            type="button"
-            (click)="refreshAllData()"
-            class="px-4 py-2 rounded-full bg-white text-black text-xs font-bold shrink-0">
-            Reconectar
-          </button>
-        </div>
-      }
-
-      @if (loading()) {
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="h-52 rounded-3xl bg-[#141417] animate-pulse"></div>
-          <div class="h-52 rounded-3xl bg-[#141417] animate-pulse"></div>
-          <div class="sm:col-span-2 h-64 rounded-3xl bg-[#141417] animate-pulse"></div>
-        </div>
-
-      } @else if (activeNav() === 'consistency') {
-        <!-- SESSION HISTORY VIEW (Real WorkoutSessions logged in Backend) -->
-        <div class="space-y-4">
-          <!-- 3-Month Consistency Dot Matrix -->
-          <div class="rounded-3xl bg-[#141417] border border-white/[0.06] p-6 sm:p-7">
-            <div class="flex items-center justify-between mb-5">
-              <span class="px-3 py-1 rounded-full bg-[#d4ea4b]/15 text-[#d4ea4b] text-[11px] font-bold uppercase tracking-wider">
-                Últimos 90 dias · {{ progressSummary()?.totalSessionsCompleted ?? 0 }} sessões concluídas
-              </span>
-              <span class="text-xs text-zinc-400">Ofensiva atual: <strong class="text-white">{{ currentStreakDays() }} dias</strong></span>
+          @if (authError()) {
+            <div class="rounded-2xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
+              {{ authError() }}
             </div>
-
-            <div class="grid grid-cols-3 gap-5 sm:gap-8">
-              @for (month of consistencyMonths(); track month.label) {
-                <div>
-                  <p class="text-xs font-semibold text-zinc-400 text-center mb-3">{{ month.label }}</p>
-                  <div class="grid grid-cols-7 gap-2 justify-items-center">
-                    @for (dot of month.dots; track dot.dateIso) {
-                      <span
-                        [title]="dot.dateIso"
-                        class="w-2.5 h-2.5 rounded-full transition-all"
-                        [ngClass]="dot.isToday
-                          ? 'bg-[#d4ea4b] shadow-[0_0_10px_#d4ea4b] scale-125'
-                          : (dot.active ? 'bg-white scale-110' : 'bg-[#2a2a32]')">
-                      </span>
-                    }
-                  </div>
-                </div>
-              }
-            </div>
-          </div>
-
-          <!-- Logged Sessions Timeline -->
-          <div class="rounded-3xl bg-[#141417] border border-white/[0.06] p-6 space-y-4">
-            <h2 class="text-lg font-bold text-white">Sessões Realizadas Recentemente</h2>
-            <div class="divide-y divide-white/[0.06]">
-              @for (s of recentSessions(); track s.id) {
-                <div class="py-3.5 flex items-center justify-between gap-4">
-                  <div>
-                    <p class="font-bold text-white">{{ s.workoutName }}</p>
-                    <p class="text-xs text-zinc-500 mt-0.5">
-                      {{ s.completedAt | date:'dd/MM/yyyy HH:mm' }} · {{ s.setsCount }} séries · {{ (s.durationSeconds / 60) | number:'1.0-0' }} min
-                    </p>
-                  </div>
-                  <div class="text-right shrink-0">
-                    <span class="font-display text-xl font-bold text-white">{{ s.totalVolumeKg | number:'1.0-0' }}</span>
-                    <span class="text-xs text-zinc-500 ml-1">kg</span>
-                  </div>
-                </div>
-              }
-            </div>
-          </div>
-        </div>
-
-      } @else if (activeNav() === 'analytics') {
-        <!-- HISTORICAL 1RM LEADERBOARD VIEW -->
-        <div class="rounded-3xl bg-[#141417] border border-white/[0.06] p-6 space-y-5">
-          <div>
-            <span class="inline-block px-3 py-1 rounded-full bg-[#d4ea4b]/15 text-[#d4ea4b] text-[11px] font-bold uppercase tracking-wider">
-              Recordes Históricos Reais · Epley 1RM
-            </span>
-            <h2 class="text-xl font-bold text-white mt-2">Maiores Cargas Registradas em Sessão</h2>
-          </div>
-
-          <div class="divide-y divide-white/[0.06]">
-            @for (item of leaderboardEntries(); track item.exerciseName; let i = $index) {
-              <div class="py-4 flex items-center justify-between gap-4">
-                <div class="flex items-center gap-4">
-                  <span
-                    class="w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center"
-                    [ngClass]="i === 0 ? 'bg-[#d4ea4b] text-black' : 'bg-[#1e1e24] text-zinc-400'">
-                    {{ i + 1 }}
-                  </span>
-                  <div>
-                    <p class="font-semibold text-white">{{ item.exerciseName }}</p>
-                    <p class="text-xs text-zinc-500">Maior carga real: {{ item.maxWeightKg }} kg · {{ item.totalSetsLogged }} série(s) no histórico</p>
-                  </div>
-                </div>
-                <div class="text-right">
-                  <span class="font-display text-2xl font-bold text-[#d4ea4b]">{{ item.bestOneRepMaxKg | number:'1.0-1' }}</span>
-                  <span class="text-xs text-zinc-400 ml-1">kg</span>
-                </div>
-              </div>
-            }
-          </div>
-        </div>
-
-      } @else {
-        <!-- MAIN BENTO GRID WORKOUTS -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-          <!-- TILE 1: First Workout Card -->
-          @if (filteredWorkouts().length > 0) {
-            @let first = filteredWorkouts()[0];
-            <article
-              (click)="selectWorkout(first)"
-              class="group cursor-pointer rounded-3xl p-6 transition duration-200 flex flex-col justify-between min-h-[215px] border"
-              [ngClass]="selectedWorkout()?.id === first.id
-                ? 'bg-[#19191e] border-white/25 shadow-[0_0_0_1px_rgba(212,234,75,0.25)]'
-                : 'bg-[#141417] hover:bg-[#18181c] border-white/[0.06]'">
-
-              <div class="flex items-start justify-between">
-                <div class="relative w-14 h-14 flex items-center justify-center">
-                  <svg class="w-14 h-14 -rotate-90" viewBox="0 0 52 52">
-                    <circle cx="26" cy="26" r="22" fill="none" stroke="#27272e" stroke-width="3.5" />
-                    <circle
-                      cx="26" cy="26" r="22" fill="none"
-                      [attr.stroke]="selectedWorkout()?.id === first.id ? '#d4ea4b' : '#ffffff'"
-                      stroke-width="3.5"
-                      stroke-linecap="round"
-                      stroke-dasharray="138.2"
-                      [attr.stroke-dashoffset]="ringDashOffset(0, filteredWorkouts().length)" />
-                  </svg>
-                  <span class="absolute font-display text-lg font-bold text-white">1</span>
-                </div>
-
-                <button
-                  type="button"
-                  (click)="openEditModal(first, $event)"
-                  class="p-2 rounded-full text-zinc-500 hover:text-white hover:bg-white/[0.06] transition"
-                  title="Editar treino">
-                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" d="M4 8h9M17 8h3M11 6v4M4 16h3M11 16h9M9 14v4" />
-                  </svg>
-                </button>
-              </div>
-
-              <div class="mt-6">
-                <h2 class="text-xl font-bold text-white tracking-tight line-clamp-1">{{ first.name }}</h2>
-                <p class="text-sm text-zinc-500 mt-1">
-                  {{ first.sets.length }} séries · {{ estimatedWorkoutMinutes(first) }} min
-                </p>
-              </div>
-            </article>
           }
 
-          <!-- TILE 2: Historical Peak 1RM Bento Card -->
-          <div
-            (click)="activeNav.set('analytics')"
-            class="cursor-pointer rounded-3xl bg-[#141417] hover:bg-[#18181c] border border-white/[0.06] p-6 flex flex-col justify-between min-h-[215px] transition">
-            <div class="flex items-start justify-between">
-              <span class="px-2.5 py-1 rounded-full bg-white/[0.05] text-[11px] font-semibold text-zinc-400">
-                Recorde Histórico
-              </span>
-              <svg class="w-4 h-4 text-zinc-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" d="M4 8h9M17 8h3M11 6v4M4 16h3M11 16h9M9 14v4" />
-              </svg>
-            </div>
+          @if (authTab() === 'login') {
+            <form [formGroup]="loginForm" (ngSubmit)="submitLogin()" novalidate class="space-y-4">
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">E-mail</label>
+                <input
+                  type="email"
+                  formControlName="email"
+                  placeholder="voce@email.com"
+                  class="w-full rounded-2xl bg-[#19191f] border border-white/[0.07] focus:border-[#d4ea4b] focus:outline-none px-4 py-3 text-sm text-white" />
+              </div>
 
-            <div class="my-1">
-              <span class="font-display text-6xl font-bold tracking-tight text-white leading-none">
-                {{ topOneRepMax().e1rm }}
-              </span>
-              <span class="text-xl font-medium text-zinc-400 ml-1">kg</span>
-            </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Senha</label>
+                <input
+                  type="password"
+                  formControlName="password"
+                  placeholder="••••••••"
+                  class="w-full rounded-2xl bg-[#19191f] border border-white/[0.07] focus:border-[#d4ea4b] focus:outline-none px-4 py-3 text-sm text-white" />
+              </div>
 
-            <div>
-              <p class="text-lg font-bold text-white leading-snug">Maior 1RM Real</p>
-              <p class="text-sm text-zinc-500 truncate mt-0.5">{{ topOneRepMax().exerciseName }}</p>
-            </div>
+              <button
+                type="submit"
+                [disabled]="authSubmitting()"
+                class="w-full py-3.5 rounded-full bg-white hover:bg-zinc-200 disabled:opacity-50 text-black font-extrabold text-sm transition">
+                {{ authSubmitting() ? 'Entrando...' : 'Entrar' }}
+              </button>
+            </form>
+          } @else {
+            <form [formGroup]="registerForm" (ngSubmit)="submitRegister()" novalidate class="space-y-3.5">
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Seu Nome</label>
+                <input
+                  type="text"
+                  formControlName="name"
+                  placeholder="Como prefere ser chamado"
+                  class="w-full rounded-2xl bg-[#19191f] border border-white/[0.07] focus:border-[#d4ea4b] focus:outline-none px-4 py-2.5 text-sm text-white" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">E-mail</label>
+                <input
+                  type="email"
+                  formControlName="email"
+                  placeholder="voce@email.com"
+                  class="w-full rounded-2xl bg-[#19191f] border border-white/[0.07] focus:border-[#d4ea4b] focus:outline-none px-4 py-2.5 text-sm text-white" />
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Senha (mín. 6 caracteres)</label>
+                <input
+                  type="password"
+                  formControlName="password"
+                  placeholder="••••••••"
+                  class="w-full rounded-2xl bg-[#19191f] border border-white/[0.07] focus:border-[#d4ea4b] focus:outline-none px-4 py-2.5 text-sm text-white" />
+              </div>
+
+              <button
+                type="submit"
+                [disabled]="authSubmitting()"
+                class="w-full py-3.5 rounded-full bg-white hover:bg-zinc-200 disabled:opacity-50 text-black font-extrabold text-sm transition">
+                {{ authSubmitting() ? 'Criando conta...' : 'Criar Minha Conta' }}
+              </button>
+            </form>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+} @else {
+  <!-- AUTHENTICATED WORKSPACE -->
+  <div class="min-h-screen bg-[#070708] text-white flex flex-col lg:flex-row selection:bg-[#d4ea4b] selection:text-black">
+
+    <!-- Minimalist Side Dock (Desktop) / Bottom Dock (Mobile) -->
+    <aside class="fixed bottom-0 inset-x-0 z-40 lg:static lg:w-20 border-t lg:border-t-0 lg:border-r border-white/[0.06] bg-[#09090b]/95 backdrop-blur-xl flex lg:flex-col items-center justify-around lg:justify-between py-3 lg:py-8 px-6 lg:px-0">
+      <div class="hidden lg:flex flex-col items-center gap-2" [title]="authService.currentUser()?.name ?? ''">
+        <div class="w-11 h-11 rounded-2xl bg-[#16161a] border border-[#d4ea4b]/30 flex items-center justify-center font-display text-xs font-bold text-[#d4ea4b]">
+          {{ userInitials() }}
+        </div>
+      </div>
+
+      <nav class="flex lg:flex-col items-center gap-7 lg:gap-6">
+        <button
+          type="button"
+          (click)="activeNav.set('workouts')"
+          class="p-3 rounded-2xl transition relative"
+          [ngClass]="activeNav() === 'workouts' ? 'text-white bg-white/[0.07]' : 'text-zinc-500 hover:text-zinc-300'"
+          title="Rotinas">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="2" />
+            <rect x="14" y="3" width="7" height="7" rx="2" />
+            <rect x="3" y="14" width="7" height="7" rx="2" />
+            <rect x="14" y="14" width="7" height="7" rx="2" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          (click)="activeNav.set('consistency')"
+          class="p-3 rounded-2xl transition"
+          [ngClass]="activeNav() === 'consistency' ? 'text-white bg-white/[0.07]' : 'text-zinc-500 hover:text-zinc-300'"
+          title="Histórico de Sessões">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+            <rect x="3" y="4" width="18" height="17" rx="3" />
+            <path stroke-linecap="round" d="M8 2v4M16 2v4M3 10h18" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          (click)="activeNav.set('analytics')"
+          class="p-3 rounded-2xl transition"
+          [ngClass]="activeNav() === 'analytics' ? 'text-white bg-white/[0.07]' : 'text-zinc-500 hover:text-zinc-300'"
+          title="Recordes Pessoais">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 20V14M12 20V6M18 20V10" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          (click)="openCreateModal()"
+          class="p-3 rounded-2xl text-zinc-500 hover:text-[#d4ea4b] hover:bg-[#d4ea4b]/10 transition"
+          title="Nova Rotina">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          (click)="logoutUser()"
+          class="lg:hidden p-3 rounded-2xl text-zinc-500 hover:text-rose-400 transition"
+          title="Sair">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+          </svg>
+        </button>
+      </nav>
+
+      <button
+        type="button"
+        (click)="logoutUser()"
+        class="hidden lg:flex w-10 h-10 rounded-full bg-[#141418] border border-white/[0.06] items-center justify-center text-zinc-500 hover:text-rose-400 hover:border-rose-500/30 transition"
+        title="Sair da conta">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+        </svg>
+      </button>
+    </aside>
+
+    <!-- Main Workspace Container -->
+    <div class="flex-1 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-10 pt-7 pb-28 lg:py-9 grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+
+      <!-- LEFT / CENTER COLUMN: OBSIDIAN BENTO GRID -->
+      <main class="xl:col-span-7 space-y-5">
+
+        <header class="flex items-center justify-between gap-4 pb-1">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-500">
+              {{ authService.currentUser()?.name }}
+            </p>
+            <h1 class="text-4xl sm:text-[2.75rem] font-extrabold tracking-tight text-white leading-none mt-1">
+              @if (activeNav() === 'workouts') { Workouts }
+              @else if (activeNav() === 'consistency') { History }
+              @else { Personal Records }
+            </h1>
           </div>
 
-          <!-- TILE 3 (WIDE 2-COL): Real 3-Month Consistency Dot Matrix + Second Workout -->
-          <div
-            (click)="filteredWorkouts().length > 1 ? selectWorkout(filteredWorkouts()[1]) : activeNav.set('consistency')"
-            class="sm:col-span-2 rounded-3xl p-6 sm:p-7 border transition"
-            [ngClass]="filteredWorkouts().length > 1 && selectedWorkout()?.id === filteredWorkouts()[1].id
-              ? 'bg-[#19191e] border-white/25 cursor-pointer shadow-[0_0_0_1px_rgba(212,234,75,0.25)]'
-              : 'bg-[#141417] border-white/[0.06] cursor-pointer hover:bg-[#17171b]'">
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              (click)="toggleFilter()"
+              class="w-12 h-12 rounded-full border flex items-center justify-center transition"
+              [ngClass]="searchFilterOpen() ? 'bg-white text-black border-white' : 'bg-[#17171b] border-white/[0.07] text-zinc-300 hover:bg-[#202026]'"
+              title="Filtrar exercícios ou treinos">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" d="M4 8h9M17 8h3M11 6v4M4 16h3M11 16h9M9 14v4" />
+              </svg>
+            </button>
 
-            <div class="grid grid-cols-3 gap-5 sm:gap-8">
-              @for (month of consistencyMonths(); track month.label) {
-                <div>
-                  <p class="text-xs font-semibold text-zinc-400 text-center mb-3">{{ month.label }}</p>
-                  <div class="grid grid-cols-7 gap-2 justify-items-center">
-                    @for (dot of month.dots; track dot.dateIso) {
-                      <span
-                        [title]="dot.dateIso"
-                        class="w-2 h-2 rounded-full transition-all"
-                        [ngClass]="dot.isToday
-                          ? 'bg-[#d4ea4b] shadow-[0_0_8px_#d4ea4b] scale-125'
-                          : (dot.active ? 'bg-white scale-110' : 'bg-[#2a2a32]')">
-                      </span>
-                    }
+            <button
+              type="button"
+              (click)="openCreateModal()"
+              class="w-12 h-12 rounded-full bg-[#17171b] hover:bg-[#d4ea4b] hover:text-black border border-white/[0.07] text-white flex items-center justify-center transition duration-200"
+              title="Nova rotina de treino">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" d="M12 5v14M5 12h14" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        @if (unlockedPRs().length > 0) {
+          <div
+            class="rounded-3xl border border-[#d4ea4b]/40 p-5 space-y-3 relative overflow-hidden"
+            style="background: radial-gradient(circle at 90% 10%, rgba(212, 234, 75, 0.25), #131510 75%);">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#d4ea4b] text-black text-[11px] font-extrabold uppercase tracking-wider">
+                  Novo PR Batido!
+                </span>
+                <p class="text-sm font-bold text-white">Sessão salva com novo recorde pessoal</p>
+              </div>
+              <button
+                type="button"
+                (click)="dismissPRCelebration()"
+                class="text-zinc-400 hover:text-white text-xs font-bold">
+                ✕
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              @for (pr of unlockedPRs(); track pr.exerciseName) {
+                <div class="rounded-2xl bg-black/40 border border-white/[0.08] px-4 py-3 flex items-center justify-between">
+                  <div class="min-w-0 pr-2">
+                    <p class="text-sm font-bold text-white truncate">{{ pr.exerciseName }}</p>
+                    <p class="text-xs text-zinc-400">{{ pr.repetitions }} reps × {{ pr.weightKg }} kg</p>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <p class="font-display text-lg font-bold text-[#d4ea4b]">{{ pr.newOneRepMaxKg | number:'1.0-1' }} kg</p>
+                    <p class="text-[11px] text-emerald-300">+{{ pr.improvementKg | number:'1.0-1' }} kg 1RM</p>
                   </div>
                 </div>
               }
             </div>
+          </div>
+        }
 
-            @if (filteredWorkouts().length > 1) {
-              @let second = filteredWorkouts()[1];
-              <div class="mt-7 pt-5 border-t border-white/[0.05] flex items-center justify-between gap-4">
-                <div class="flex items-center gap-4">
-                  <div class="relative w-12 h-12 flex items-center justify-center shrink-0">
+        @if (searchFilterOpen()) {
+          <div class="rounded-3xl bg-[#141417] border border-white/[0.08] px-5 py-3.5 flex items-center gap-3">
+            <svg class="w-4 h-4 text-zinc-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="7" />
+              <path stroke-linecap="round" d="M20 20l-3.5-3.5" />
+            </svg>
+            <input
+              type="text"
+              [value]="searchQuery()"
+              (input)="onSearchInput($event)"
+              placeholder="Filtrar por rotina ou exercício (ex.: Supino, Agachamento, Push)..."
+              class="w-full bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none" />
+          </div>
+        }
+
+        @if (apiError()) {
+          <div class="rounded-3xl bg-rose-500/10 border border-rose-500/30 p-5 flex items-center justify-between gap-4">
+            <p class="text-sm text-rose-200">{{ apiError() }}</p>
+            <button
+              type="button"
+              (click)="refreshAllData()"
+              class="px-4 py-2 rounded-full bg-white text-black text-xs font-bold shrink-0">
+              Tentar novamente
+            </button>
+          </div>
+        }
+
+        @if (loading()) {
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="h-52 rounded-3xl bg-[#141417] animate-pulse"></div>
+            <div class="h-52 rounded-3xl bg-[#141417] animate-pulse"></div>
+            <div class="sm:col-span-2 h-64 rounded-3xl bg-[#141417] animate-pulse"></div>
+          </div>
+
+        } @else if (activeNav() === 'consistency') {
+          <div class="space-y-4">
+            <div class="rounded-3xl bg-[#141417] border border-white/[0.06] p-6 sm:p-7">
+              <div class="flex items-center justify-between mb-5">
+                <span class="px-3 py-1 rounded-full bg-[#d4ea4b]/15 text-[#d4ea4b] text-[11px] font-bold uppercase tracking-wider">
+                  Últimos 90 dias · {{ progressSummary()?.totalSessionsCompleted ?? 0 }} sessões concluídas
+                </span>
+                <span class="text-xs text-zinc-400">Ofensiva atual: <strong class="text-white">{{ currentStreakDays() }} dias</strong></span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-5 sm:gap-8">
+                @for (month of consistencyMonths(); track month.label) {
+                  <div>
+                    <p class="text-xs font-semibold text-zinc-400 text-center mb-3">{{ month.label }}</p>
+                    <div class="grid grid-cols-7 gap-2 justify-items-center">
+                      @for (dot of month.dots; track dot.dateIso) {
+                        <span
+                          [title]="dot.dateIso"
+                          class="w-2.5 h-2.5 rounded-full transition-all"
+                          [ngClass]="dot.isToday
+                            ? 'bg-[#d4ea4b] shadow-[0_0_10px_#d4ea4b] scale-125'
+                            : (dot.active ? 'bg-white scale-110' : 'bg-[#2a2a32]')">
+                        </span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="rounded-3xl bg-[#141417] border border-white/[0.06] p-6 space-y-4">
+              <h2 class="text-lg font-bold text-white">Sessões Realizadas Recentemente</h2>
+              @if (recentSessions().length === 0) {
+                <p class="text-sm text-zinc-500 py-4">Nenhuma sessão concluída ainda. Selecione uma rotina e clique em Start Workout!</p>
+              } @else {
+                <div class="divide-y divide-white/[0.06]">
+                  @for (s of recentSessions(); track s.id) {
+                    <div class="py-3.5 flex items-center justify-between gap-4">
+                      <div>
+                        <p class="font-bold text-white">{{ s.workoutName }}</p>
+                        <p class="text-xs text-zinc-500 mt-0.5">
+                          {{ s.completedAt | date:'dd/MM/yyyy HH:mm' }} · {{ s.setsCount }} séries · {{ (s.durationSeconds / 60) | number:'1.0-0' }} min
+                        </p>
+                      </div>
+                      <div class="text-right shrink-0">
+                        <span class="font-display text-xl font-bold text-white">{{ s.totalVolumeKg | number:'1.0-0' }}</span>
+                        <span class="text-xs text-zinc-500 ml-1">kg</span>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+
+        } @else if (activeNav() === 'analytics') {
+          <div class="rounded-3xl bg-[#141417] border border-white/[0.06] p-6 space-y-5">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-[#d4ea4b]/15 text-[#d4ea4b] text-[11px] font-bold uppercase tracking-wider">
+                Evolução de Força · 1RM Estimado
+              </span>
+              <h2 class="text-xl font-bold text-white mt-2">Maiores Cargas Registradas</h2>
+            </div>
+
+            @if (leaderboardEntries().length === 0) {
+              <p class="text-sm text-zinc-500 py-4">Conclua sua primeira sessão para registrar seus recordes pessoais.</p>
+            } @else {
+              <div class="divide-y divide-white/[0.06]">
+                @for (item of leaderboardEntries(); track item.exerciseName; let i = $index) {
+                  <div class="py-4 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                      <span
+                        class="w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center"
+                        [ngClass]="i === 0 ? 'bg-[#d4ea4b] text-black' : 'bg-[#1e1e24] text-zinc-400'">
+                        {{ i + 1 }}
+                      </span>
+                      <div>
+                        <p class="font-semibold text-white">{{ item.exerciseName }}</p>
+                        <p class="text-xs text-zinc-500">Maior carga: {{ item.maxWeightKg }} kg · {{ item.totalSetsLogged }} série(s) concluídas</p>
+                      </div>
+                    </div>
+                    <div class="text-right">
+                      <span class="font-display text-2xl font-bold text-[#d4ea4b]">{{ item.bestOneRepMaxKg | number:'1.0-1' }}</span>
+                      <span class="text-xs text-zinc-400 ml-1">kg</span>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+
+        } @else {
+          <!-- MAIN BENTO GRID WORKOUTS -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+            @if (filteredWorkouts().length > 0) {
+              @let first = filteredWorkouts()[0];
+              <article
+                (click)="selectWorkout(first)"
+                class="group cursor-pointer rounded-3xl p-6 transition duration-200 flex flex-col justify-between min-h-[215px] border"
+                [ngClass]="selectedWorkout()?.id === first.id
+                  ? 'bg-[#19191e] border-white/25 shadow-[0_0_0_1px_rgba(212,234,75,0.25)]'
+                  : 'bg-[#141417] hover:bg-[#18181c] border-white/[0.06]'">
+
+                <div class="flex items-start justify-between">
+                  <div class="relative w-14 h-14 flex items-center justify-center">
+                    <svg class="w-14 h-14 -rotate-90" viewBox="0 0 52 52">
+                      <circle cx="26" cy="26" r="22" fill="none" stroke="#27272e" stroke-width="3.5" />
+                      <circle
+                        cx="26" cy="26" r="22" fill="none"
+                        [attr.stroke]="selectedWorkout()?.id === first.id ? '#d4ea4b' : '#ffffff'"
+                        stroke-width="3.5"
+                        stroke-linecap="round"
+                        stroke-dasharray="138.2"
+                        [attr.stroke-dashoffset]="ringDashOffset(0, filteredWorkouts().length)" />
+                    </svg>
+                    <span class="absolute font-display text-lg font-bold text-white">1</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    (click)="openEditModal(first, $event)"
+                    class="p-2 rounded-full text-zinc-500 hover:text-white hover:bg-white/[0.06] transition"
+                    title="Editar treino">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" d="M4 8h9M17 8h3M11 6v4M4 16h3M11 16h9M9 14v4" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div class="mt-6">
+                  <h2 class="text-xl font-bold text-white tracking-tight line-clamp-1">{{ first.name }}</h2>
+                  <p class="text-sm text-zinc-500 mt-1">
+                    {{ first.sets.length }} séries · {{ estimatedWorkoutMinutes(first) }} min
+                  </p>
+                </div>
+              </article>
+            }
+
+            <!-- Historical Peak 1RM Bento Card -->
+            <div
+              (click)="activeNav.set('analytics')"
+              class="cursor-pointer rounded-3xl bg-[#141417] hover:bg-[#18181c] border border-white/[0.06] p-6 flex flex-col justify-between min-h-[215px] transition">
+              <div class="flex items-start justify-between">
+                <span class="px-2.5 py-1 rounded-full bg-white/[0.05] text-[11px] font-semibold text-zinc-400">
+                  Recorde Pessoal
+                </span>
+                <svg class="w-4 h-4 text-zinc-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" d="M4 8h9M17 8h3M11 6v4M4 16h3M11 16h9M9 14v4" />
+                </svg>
+              </div>
+
+              <div class="my-1">
+                <span class="font-display text-6xl font-bold tracking-tight text-white leading-none">
+                  {{ topOneRepMax().e1rm }}
+                </span>
+                <span class="text-xl font-medium text-zinc-400 ml-1">kg</span>
+              </div>
+
+              <div>
+                <p class="text-lg font-bold text-white leading-snug">Maior 1RM</p>
+                <p class="text-sm text-zinc-500 truncate mt-0.5">{{ topOneRepMax().exerciseName }}</p>
+              </div>
+            </div>
+
+            <!-- 3-Month Consistency Dot Matrix + Second Workout -->
+            <div
+              (click)="filteredWorkouts().length > 1 ? selectWorkout(filteredWorkouts()[1]) : activeNav.set('consistency')"
+              class="sm:col-span-2 rounded-3xl p-6 sm:p-7 border transition"
+              [ngClass]="filteredWorkouts().length > 1 && selectedWorkout()?.id === filteredWorkouts()[1].id
+                ? 'bg-[#19191e] border-white/25 cursor-pointer shadow-[0_0_0_1px_rgba(212,234,75,0.25)]'
+                : 'bg-[#141417] border-white/[0.06] cursor-pointer hover:bg-[#17171b]'">
+
+              <div class="grid grid-cols-3 gap-5 sm:gap-8">
+                @for (month of consistencyMonths(); track month.label) {
+                  <div>
+                    <p class="text-xs font-semibold text-zinc-400 text-center mb-3">{{ month.label }}</p>
+                    <div class="grid grid-cols-7 gap-2 justify-items-center">
+                      @for (dot of month.dots; track dot.dateIso) {
+                        <span
+                          [title]="dot.dateIso"
+                          class="w-2 h-2 rounded-full transition-all"
+                          [ngClass]="dot.isToday
+                            ? 'bg-[#d4ea4b] shadow-[0_0_8px_#d4ea4b] scale-125'
+                            : (dot.active ? 'bg-white scale-110' : 'bg-[#2a2a32]')">
+                        </span>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+
+              @if (filteredWorkouts().length > 1) {
+                @let second = filteredWorkouts()[1];
+                <div class="mt-7 pt-5 border-t border-white/[0.05] flex items-center justify-between gap-4">
+                  <div class="flex items-center gap-4">
+                    <div class="relative w-12 h-12 flex items-center justify-center shrink-0">
+                      <svg class="w-12 h-12 -rotate-90" viewBox="0 0 52 52">
+                        <circle cx="26" cy="26" r="22" fill="none" stroke="#27272e" stroke-width="3.5" />
+                        <circle
+                          cx="26" cy="26" r="22" fill="none"
+                          [attr.stroke]="selectedWorkout()?.id === second.id ? '#d4ea4b' : '#ffffff'"
+                          stroke-width="3.5"
+                          stroke-linecap="round"
+                          stroke-dasharray="138.2"
+                          [attr.stroke-dashoffset]="ringDashOffset(1, filteredWorkouts().length)" />
+                      </svg>
+                      <span class="absolute font-display text-base font-bold text-white">2</span>
+                    </div>
+                    <div>
+                      <h3 class="text-xl font-bold text-white leading-snug">{{ second.name }}</h3>
+                      <p class="text-sm text-zinc-500">
+                        {{ second.sets.length }} séries · Volume {{ second.totalVolumeKg | number:'1.0-0' }} kg
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    (click)="openEditModal(second, $event)"
+                    class="p-2.5 rounded-full text-zinc-500 hover:text-white hover:bg-white/[0.06] transition"
+                    title="Editar treino">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" d="M4 8h9M17 8h3M11 6v4M4 16h3M11 16h9M9 14v4" />
+                    </svg>
+                  </button>
+                </div>
+              }
+            </div>
+
+            <!-- 7-Day Volume Lifted Split-Fill Bar -->
+            <div
+              (click)="activeNav.set('consistency')"
+              class="sm:col-span-2 cursor-pointer relative overflow-hidden rounded-3xl bg-[#121215] hover:bg-[#16161a] border border-white/[0.07] px-6 py-5 flex items-center justify-between transition">
+              <div
+                class="absolute inset-y-0 left-0 bg-gradient-to-r from-white/[0.03] to-white/[0.09] border-r border-white/15 pointer-events-none transition-all duration-500"
+                [style.width.%]="volumeFillPercent()">
+              </div>
+
+              <div class="relative z-10">
+                <p class="text-lg font-bold text-white leading-tight">Volume levantado</p>
+                <p class="text-sm text-zinc-500 mt-0.5">Últimos 7 dias</p>
+              </div>
+
+              <div class="relative z-10 flex items-baseline gap-1.5">
+                <span class="font-display text-4xl sm:text-[2.5rem] font-bold text-white tracking-tight">
+                  {{ lastSevenDaysVolumeKg() | number:'1.0-0' }}
+                </span>
+                <span class="text-base font-medium text-zinc-400">kg</span>
+              </div>
+            </div>
+
+            @for (workout of filteredWorkouts().slice(2); track workout.id; let idx = $index) {
+              <article
+                (click)="selectWorkout(workout)"
+                class="cursor-pointer rounded-3xl p-6 transition duration-200 flex flex-col justify-between min-h-[195px] border"
+                [ngClass]="selectedWorkout()?.id === workout.id
+                  ? 'bg-[#19191e] border-white/25 shadow-[0_0_0_1px_rgba(212,234,75,0.25)]'
+                  : 'bg-[#141417] hover:bg-[#18181c] border-white/[0.06]'">
+
+                <div class="flex items-start justify-between">
+                  <div class="relative w-12 h-12 flex items-center justify-center">
                     <svg class="w-12 h-12 -rotate-90" viewBox="0 0 52 52">
                       <circle cx="26" cy="26" r="22" fill="none" stroke="#27272e" stroke-width="3.5" />
                       <circle
                         cx="26" cy="26" r="22" fill="none"
-                        [attr.stroke]="selectedWorkout()?.id === second.id ? '#d4ea4b' : '#ffffff'"
+                        [attr.stroke]="selectedWorkout()?.id === workout.id ? '#d4ea4b' : '#ffffff'"
                         stroke-width="3.5"
                         stroke-linecap="round"
                         stroke-dasharray="138.2"
-                        [attr.stroke-dashoffset]="ringDashOffset(1, filteredWorkouts().length)" />
+                        [attr.stroke-dashoffset]="ringDashOffset(idx + 2, filteredWorkouts().length)" />
                     </svg>
-                    <span class="absolute font-display text-base font-bold text-white">2</span>
+                    <span class="absolute font-display text-base font-bold text-white">{{ idx + 3 }}</span>
                   </div>
-                  <div>
-                    <h3 class="text-xl font-bold text-white leading-snug">{{ second.name }}</h3>
-                    <p class="text-sm text-zinc-500">
-                      {{ second.sets.length }} séries · Volume {{ second.totalVolumeKg | number:'1.0-0' }} kg
-                    </p>
-                  </div>
-                </div>
 
-                <button
-                  type="button"
-                  (click)="openEditModal(second, $event)"
-                  class="p-2.5 rounded-full text-zinc-500 hover:text-white hover:bg-white/[0.06] transition"
-                  title="Editar treino">
-                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" d="M4 8h9M17 8h3M11 6v4M4 16h3M11 16h9M9 14v4" />
-                  </svg>
-                </button>
-              </div>
-            }
-          </div>
-
-          <!-- TILE 4 (WIDE 2-COL): Real 7-Day Volume Lifted Split-Fill Bar -->
-          <div
-            (click)="activeNav.set('consistency')"
-            class="sm:col-span-2 cursor-pointer relative overflow-hidden rounded-3xl bg-[#121215] hover:bg-[#16161a] border border-white/[0.07] px-6 py-5 flex items-center justify-between transition">
-            <div
-              class="absolute inset-y-0 left-0 bg-gradient-to-r from-white/[0.03] to-white/[0.09] border-r border-white/15 pointer-events-none transition-all duration-500"
-              [style.width.%]="volumeFillPercent()">
-            </div>
-
-            <div class="relative z-10">
-              <p class="text-lg font-bold text-white leading-tight">Volume levantado</p>
-              <p class="text-sm text-zinc-500 mt-0.5">Últimos 7 dias</p>
-            </div>
-
-            <div class="relative z-10 flex items-baseline gap-1.5">
-              <span class="font-display text-4xl sm:text-[2.5rem] font-bold text-white tracking-tight">
-                {{ lastSevenDaysVolumeKg() | number:'1.0-0' }}
-              </span>
-              <span class="text-base font-medium text-zinc-400">kg</span>
-            </div>
-          </div>
-
-          <!-- REMAINING WORKOUT CARDS (#3, #4, ...) -->
-          @for (workout of filteredWorkouts().slice(2); track workout.id; let idx = $index) {
-            <article
-              (click)="selectWorkout(workout)"
-              class="cursor-pointer rounded-3xl p-6 transition duration-200 flex flex-col justify-between min-h-[195px] border"
-              [ngClass]="selectedWorkout()?.id === workout.id
-                ? 'bg-[#19191e] border-white/25 shadow-[0_0_0_1px_rgba(212,234,75,0.25)]'
-                : 'bg-[#141417] hover:bg-[#18181c] border-white/[0.06]'">
-
-              <div class="flex items-start justify-between">
-                <div class="relative w-12 h-12 flex items-center justify-center">
-                  <svg class="w-12 h-12 -rotate-90" viewBox="0 0 52 52">
-                    <circle cx="26" cy="26" r="22" fill="none" stroke="#27272e" stroke-width="3.5" />
-                    <circle
-                      cx="26" cy="26" r="22" fill="none"
-                      [attr.stroke]="selectedWorkout()?.id === workout.id ? '#d4ea4b' : '#ffffff'"
-                      stroke-width="3.5"
-                      stroke-linecap="round"
-                      stroke-dasharray="138.2"
-                      [attr.stroke-dashoffset]="ringDashOffset(idx + 2, filteredWorkouts().length)" />
-                  </svg>
-                  <span class="absolute font-display text-base font-bold text-white">{{ idx + 3 }}</span>
-                </div>
-
-                <button
-                  type="button"
-                  (click)="openEditModal(workout, $event)"
-                  class="p-2 rounded-full text-zinc-500 hover:text-white hover:bg-white/[0.06] transition"
-                  title="Editar treino">
-                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" d="M4 8h9M17 8h3M11 6v4M4 16h3M11 16h9M9 14v4" />
-                  </svg>
-                </button>
-              </div>
-
-              <div class="mt-5">
-                <h3 class="text-lg font-bold text-white line-clamp-1">{{ workout.name }}</h3>
-                <p class="text-sm text-zinc-500 mt-0.5">
-                  {{ workout.sets.length }} séries · {{ workout.totalVolumeKg | number:'1.0-0' }} kg
-                </p>
-              </div>
-            </article>
-          }
-
-          <!-- "+" ADD WORKOUT BENTO CARD -->
-          <button
-            type="button"
-            (click)="openCreateModal()"
-            class="group rounded-3xl bg-[#111114] hover:bg-[#17171c] border border-white/[0.05] hover:border-[#d4ea4b]/40 min-h-[195px] flex flex-col items-center justify-center gap-2 transition duration-200">
-            <svg class="w-14 h-14 text-zinc-700 group-hover:text-[#d4ea4b] group-hover:scale-110 transition duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
-              <path stroke-linecap="round" d="M12 4v16M4 12h16" />
-            </svg>
-            <span class="text-xs font-semibold uppercase tracking-widest text-zinc-600 group-hover:text-zinc-300 transition">
-              Nova Rotina
-            </span>
-          </button>
-
-        </div>
-      }
-    </main>
-
-    <!-- RIGHT STICKY STUDIO / POSTER PANEL -->
-    <section class="xl:col-span-5 xl:sticky xl:top-9">
-      @if (selectedWorkout(); as workout) {
-
-        @if (!liveModeActive()) {
-          <!-- STUDIO POSTER PREVIEW CARD -->
-          <div class="rounded-[2.25rem] bg-[#111114] border border-white/[0.08] p-6 sm:p-7 shadow-2xl space-y-6 relative overflow-hidden">
-
-            <div
-              class="relative rounded-3xl p-6 overflow-hidden border border-white/[0.06]"
-              style="background: radial-gradient(circle at 82% 22%, rgba(212, 234, 75, 0.22), rgba(28, 31, 20, 0.55) 45%, #151618 85%);">
-
-              <div class="flex items-center justify-between gap-2">
-                <span class="inline-flex items-center px-3 py-1 rounded-full bg-[#d4ea4b]/20 text-[#d4ea4b] text-[11px] font-extrabold uppercase tracking-wider">
-                  Ficha Selecionada · {{ workout.sets.length }} séries
-                </span>
-
-                <div class="flex items-center gap-1.5">
                   <button
                     type="button"
-                    (click)="openEditModal(workout)"
-                    class="w-8 h-8 rounded-full bg-black/40 hover:bg-white hover:text-black text-zinc-300 flex items-center justify-center transition"
+                    (click)="openEditModal(workout, $event)"
+                    class="p-2 rounded-full text-zinc-500 hover:text-white hover:bg-white/[0.06] transition"
                     title="Editar treino">
-                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" />
-                    </svg>
-                  </button>
-                  <button
-                    type="button"
-                    (click)="deleteWorkout(workout)"
-                    class="w-8 h-8 rounded-full bg-black/40 hover:bg-rose-500 hover:text-white text-zinc-400 flex items-center justify-center transition"
-                    title="Excluir treino">
-                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2m-7 0v12a2 2 0 002 2h4a2 2 0 002-2V7" />
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" d="M4 8h9M17 8h3M11 6v4M4 16h3M11 16h9M9 14v4" />
                     </svg>
                   </button>
                 </div>
-              </div>
 
-              <div class="mt-5 flex items-baseline gap-2">
-                <span class="font-display text-7xl sm:text-[5.25rem] font-bold text-white leading-none tracking-tighter">
-                  {{ estimatedWorkoutMinutes(workout) }}
-                </span>
-                <span class="text-sm font-bold uppercase tracking-widest text-zinc-300">MIN</span>
-              </div>
-
-              <h2 class="mt-4 text-2xl font-extrabold text-white leading-tight">
-                {{ workout.name }}
-              </h2>
-              <p class="mt-1.5 text-sm text-zinc-300/80 leading-relaxed">
-                {{ workout.description || 'Progressão estruturada com controle de descanso e detecção automática de PRs.' }}
-              </p>
-
-              <div class="mt-6 flex items-center gap-1.5">
-                @for (s of workout.sets; track $index) {
-                  <span
-                    class="h-1.5 flex-1 rounded-full"
-                    [ngClass]="$index < 3 ? 'bg-[#d4ea4b]' : 'bg-white/20'">
-                  </span>
-                }
-              </div>
-            </div>
-
-            <!-- Poster Set List -->
-            <div class="divide-y divide-white/[0.06] px-1">
-              @for (set of workout.sets; track $index) {
-                <div
-                  (click)="startSpecificSetTimer(workout, $index)"
-                  class="py-3.5 flex items-center justify-between gap-3 group cursor-pointer hover:bg-white/[0.02] rounded-xl px-2 -mx-2 transition"
-                  title="Clique para iniciar execução ao vivo a partir desta série">
-                  <div class="min-w-0">
-                    <p class="text-sm font-semibold text-white group-hover:text-[#d4ea4b] transition truncate">
-                      {{ set.exerciseName }}
-                    </p>
-                    <p class="text-xs text-zinc-500 mt-0.5">
-                      {{ set.repetitions }} reps × {{ set.weightKg }} kg · 1RM {{ set.estimatedOneRepMaxKg | number:'1.0-0' }} kg
-                    </p>
-                  </div>
-
-                  <span class="font-display text-sm font-bold text-[#d4ea4b] shrink-0">
-                    {{ formatSecondsClock(set.restSeconds) }}
-                  </span>
+                <div class="mt-5">
+                  <h3 class="text-lg font-bold text-white line-clamp-1">{{ workout.name }}</h3>
+                  <p class="text-sm text-zinc-500 mt-0.5">
+                    {{ workout.sets.length }} séries · {{ workout.totalVolumeKg | number:'1.0-0' }} kg
+                  </p>
                 </div>
-              }
-            </div>
+              </article>
+            }
 
             <button
               type="button"
-              (click)="startLiveWorkout(0)"
-              class="w-full py-4 rounded-full bg-[#d4ea4b] hover:bg-[#dff35e] active:scale-[0.99] text-[#09090b] font-extrabold text-base tracking-wide transition shadow-[0_8px_30px_rgba(212,234,75,0.22)]">
-              Start Workout
+              (click)="openCreateModal()"
+              class="group rounded-3xl bg-[#111114] hover:bg-[#17171c] border border-white/[0.05] hover:border-[#d4ea4b]/40 min-h-[195px] flex flex-col items-center justify-center gap-2 transition duration-200">
+              <svg class="w-14 h-14 text-zinc-700 group-hover:text-[#d4ea4b] group-hover:scale-110 transition duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round" d="M12 4v16M4 12h16" />
+              </svg>
+              <span class="text-xs font-semibold uppercase tracking-widest text-zinc-600 group-hover:text-zinc-300 transition">
+                Nova Rotina
+              </span>
             </button>
 
-            <!-- 3 Mini Studio Stat Tiles (Connected to Real Backend Analytics!) -->
-            <div class="grid grid-cols-3 gap-2.5">
-              <div class="rounded-2xl bg-[#17171b] border border-white/[0.05] p-3.5">
-                <p class="font-display text-xl font-bold text-white">{{ currentStreakDays() }}</p>
-                <p class="text-[11px] text-zinc-500 mt-0.5 leading-tight">dias seguidos</p>
-              </div>
-              <div class="rounded-2xl bg-[#17171b] border border-white/[0.05] p-3.5">
-                <p class="font-display text-xl font-bold text-white">{{ workout.totalVolumeKg | number:'1.0-0' }}</p>
-                <p class="text-[11px] text-zinc-500 mt-0.5 leading-tight">kg nesta ficha</p>
-              </div>
-              <div class="rounded-2xl bg-[#17171b] border border-white/[0.05] p-3.5">
-                <p class="font-display text-xl font-bold text-white">{{ progressSummary()?.totalSessionsCompleted ?? 0 }}</p>
-                <p class="text-[11px] text-zinc-500 mt-0.5 leading-tight">treinos salvos</p>
-              </div>
-            </div>
           </div>
-
-        } @else {
-          <!-- LIVE STUDIO COUNTDOWN & OVERLOAD ADJUSTER -->
-          @if (activeLiveSet(); as currentSet) {
-            <div
-              class="rounded-[2.25rem] border border-white/[0.1] p-6 sm:p-8 shadow-2xl flex flex-col justify-between min-h-[580px] relative overflow-hidden"
-              style="background: radial-gradient(circle at 20% 25%, rgba(212, 234, 75, 0.24), rgba(20, 22, 16, 0.85) 48%, #0d0d10 90%);">
-
-              <div class="space-y-4">
-                <div class="flex items-center gap-1.5">
-                  @for (s of liveSessionSets(); track $index) {
-                    <span
-                      class="h-1.5 flex-1 rounded-full transition-all duration-300"
-                      [ngClass]="$index <= liveSetIndex() ? 'bg-[#d4ea4b]' : 'bg-white/15'">
-                    </span>
-                  }
-                </div>
-
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold uppercase tracking-[0.18em] text-[#d4ea4b]">
-                    Modo Ao Vivo · Sobrecarga Ativa
-                  </span>
-                  <button
-                    type="button"
-                    (click)="stopLiveSession()"
-                    class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold text-zinc-200 transition">
-                    Cancelar ✕
-                  </button>
-                </div>
-              </div>
-
-              <div class="my-6">
-                <div class="flex items-center justify-between gap-4">
-                  <div class="font-display text-[6.25rem] sm:text-[7.25rem] font-bold leading-none tracking-tighter text-[#d4ea4b] select-none">
-                    {{ remainingSeconds() }}
-                  </div>
-
-                  <div class="relative w-20 h-20 flex items-center justify-center shrink-0">
-                    <svg class="w-20 h-20 -rotate-90" viewBox="0 0 52 52">
-                      <circle cx="26" cy="26" r="22" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="4" />
-                      <circle
-                        cx="26" cy="26" r="22" fill="none"
-                        stroke="#d4ea4b"
-                        stroke-width="4"
-                        stroke-linecap="round"
-                        stroke-dasharray="138.2"
-                        [attr.stroke-dashoffset]="liveRingDashOffset()" />
-                    </svg>
-                    <span class="absolute font-display text-sm font-bold text-white">
-                      {{ liveSetIndex() + 1 }}/{{ liveSessionSets().length }}
-                    </span>
-                  </div>
-                </div>
-
-                <h3 class="mt-4 text-3xl font-extrabold text-white tracking-tight leading-tight">
-                  {{ currentSet.exerciseName }}
-                </h3>
-                <p class="mt-2 text-sm text-zinc-300">
-                  Série atual: <strong class="text-white">{{ currentSet.repetitions }} reps × {{ currentSet.weightKg }} kg</strong>
-                  · 1RM Est. <strong class="text-[#d4ea4b]">{{ estimateLiveSet1RM(currentSet) }} kg</strong>
-                </p>
-
-                <!-- Quick Live Load Adjuster (-2.5kg / +2.5kg to test PR unlocking!) -->
-                <div class="mt-4 inline-flex items-center gap-2 rounded-full bg-black/40 border border-white/10 p-1.5">
-                  <button
-                    type="button"
-                    (click)="adjustLiveWeight(-2.5)"
-                    class="px-3 py-1 rounded-full bg-white/[0.07] hover:bg-white/15 text-xs font-bold text-zinc-200 transition">
-                    -2.5 kg
-                  </button>
-                  <span class="px-2 text-xs font-semibold text-zinc-400">Ajustar Carga Hoje</span>
-                  <button
-                    type="button"
-                    (click)="adjustLiveWeight(2.5)"
-                    class="px-3 py-1 rounded-full bg-[#d4ea4b]/20 hover:bg-[#d4ea4b] hover:text-black text-xs font-bold text-[#d4ea4b] transition">
-                    +2.5 kg
-                  </button>
-                </div>
-              </div>
-
-              <!-- Bottom Dual Pill Controls -->
-              <div class="grid grid-cols-2 gap-3 pt-2">
-                <button
-                  type="button"
-                  (click)="togglePauseLive()"
-                  class="py-4 rounded-full bg-white hover:bg-zinc-200 text-black font-bold text-sm tracking-wide transition">
-                  @if (remainingSeconds() === 0) { Reiniciar }
-                  @else if (timerPaused()) { Retomar }
-                  @else { Pause }
-                </button>
-
-                <button
-                  type="button"
-                  [disabled]="loggingSession()"
-                  (click)="skipOrCompleteSet()"
-                  class="py-4 rounded-full border font-bold text-sm tracking-wide transition"
-                  [ngClass]="liveSetIndex() + 1 >= liveSessionSets().length
-                    ? 'bg-[#d4ea4b] hover:bg-[#dff35e] border-[#d4ea4b] text-black font-extrabold'
-                    : 'bg-[#1b1b20] hover:bg-[#25252c] border-white/15 text-white'">
-                  @if (loggingSession()) { Salvando... }
-                  @else if (liveSetIndex() + 1 >= liveSessionSets().length) { Concluir & Salvar }
-                  @else { Skip }
-                </button>
-              </div>
-            </div>
-          }
         }
+      </main>
 
-      }
-    </section>
+      <!-- RIGHT STICKY STUDIO / POSTER PANEL -->
+      <section class="xl:col-span-5 xl:sticky xl:top-9">
+        @if (selectedWorkout(); as workout) {
 
-  </div>
+          @if (!liveModeActive()) {
+            <div class="rounded-[2.25rem] bg-[#111114] border border-white/[0.08] p-6 sm:p-7 shadow-2xl space-y-6 relative overflow-hidden">
 
-  <!-- CREATE / EDIT WORKOUT MODAL WITH EXERCISE CATALOG PICKER -->
-  @if (isModalOpen()) {
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-      <div class="w-full max-w-2xl max-h-[92vh] rounded-[2rem] bg-[#121215] border border-white/10 shadow-2xl flex flex-col overflow-hidden">
+              <div
+                class="relative rounded-3xl p-6 overflow-hidden border border-white/[0.06]"
+                style="background: radial-gradient(circle at 82% 22%, rgba(212, 234, 75, 0.22), rgba(28, 31, 20, 0.55) 45%, #151618 85%);">
 
-        <div class="px-7 py-5 border-b border-white/[0.07] flex items-center justify-between">
-          <div>
-            <span class="text-[11px] font-bold uppercase tracking-widest text-[#d4ea4b]">Studio Builder</span>
-            <h3 class="text-xl font-extrabold text-white mt-0.5">
-              {{ editingWorkoutId() ? 'Editar Rotina' : 'Nova Rotina de Treino' }}
-            </h3>
-          </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center px-3 py-1 rounded-full bg-[#d4ea4b]/20 text-[#d4ea4b] text-[11px] font-extrabold uppercase tracking-wider">
+                    Ficha Selecionada · {{ workout.sets.length }} séries
+                  </span>
 
-          <div class="flex items-center gap-4">
-            <div class="text-right hidden sm:block">
-              <p class="text-[11px] text-zinc-500">Volume Total</p>
-              <p class="font-display text-sm font-bold text-[#d4ea4b]">{{ previewFormVolumeKg() | number:'1.0-0' }} kg</p>
-            </div>
-            <button
-              type="button"
-              (click)="closeModal()"
-              class="w-9 h-9 rounded-full bg-[#1c1c21] hover:bg-white hover:text-black text-zinc-400 flex items-center justify-center transition">
-              ✕
-            </button>
-          </div>
-        </div>
-
-        <form [formGroup]="workoutForm" (ngSubmit)="submitWorkout()" class="flex-1 overflow-y-auto p-7 space-y-6">
-          @if (fieldErrors().length > 0) {
-            <div class="rounded-2xl border border-rose-500/40 bg-rose-500/10 p-4 text-xs text-rose-200 space-y-1">
-              <p class="font-bold">Verifique os campos (RFC 7807):</p>
-              @for (err of fieldErrors(); track err) {
-                <p>• {{ err }}</p>
-              }
-            </div>
-          }
-
-          <div class="space-y-4">
-            <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">Nome da Rotina</label>
-              <input
-                type="text"
-                formControlName="name"
-                placeholder="Ex.: Upper Power · Peito & Costas"
-                class="w-full rounded-2xl bg-[#1a1a1f] border border-white/[0.07] focus:border-[#d4ea4b] focus:outline-none px-4 py-3 text-sm text-white placeholder-zinc-600" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">Notas / Foco Muscular</label>
-              <input
-                type="text"
-                formControlName="description"
-                placeholder="Ex.: Foco em sobrecarga progressiva nos compostos"
-                class="w-full rounded-2xl bg-[#1a1a1f] border border-white/[0.07] focus:border-[#d4ea4b] focus:outline-none px-4 py-3 text-sm text-white placeholder-zinc-600" />
-            </div>
-          </div>
-
-          <!-- Exercise Catalog Quick Picker (Powered by GET /api/v1/exercises) -->
-          @if (catalog().length > 0) {
-            <div class="rounded-2xl bg-[#16161b] border border-white/[0.06] p-4 space-y-3">
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">
-                  Catálogo Rápido (1 clique para adicionar)
-                </span>
-                <div class="flex flex-wrap gap-1">
-                  @for (g of muscleGroupLabels; track g.key) {
+                  <div class="flex items-center gap-1.5">
                     <button
                       type="button"
-                      (click)="selectedMuscleFilter.set(g.key)"
-                      class="px-2.5 py-1 rounded-full text-[11px] font-bold transition"
-                      [ngClass]="selectedMuscleFilter() === g.key
-                        ? 'bg-[#d4ea4b] text-black'
-                        : 'bg-[#222229] text-zinc-400 hover:text-white'">
-                      {{ g.label }}
+                      (click)="openEditModal(workout)"
+                      class="w-8 h-8 rounded-full bg-black/40 hover:bg-white hover:text-black text-zinc-300 flex items-center justify-center transition"
+                      title="Editar treino">
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" />
+                      </svg>
                     </button>
+                    <button
+                      type="button"
+                      (click)="deleteWorkout(workout)"
+                      class="w-8 h-8 rounded-full bg-black/40 hover:bg-rose-500 hover:text-white text-zinc-400 flex items-center justify-center transition"
+                      title="Excluir treino">
+                      <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 7h12M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2m-7 0v12a2 2 0 002 2h4a2 2 0 002-2V7" />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="mt-5 flex items-baseline gap-2">
+                  <span class="font-display text-7xl sm:text-[5.25rem] font-bold text-white leading-none tracking-tighter">
+                    {{ estimatedWorkoutMinutes(workout) }}
+                  </span>
+                  <span class="text-sm font-bold uppercase tracking-widest text-zinc-300">MIN</span>
+                </div>
+
+                <h2 class="mt-4 text-2xl font-extrabold text-white leading-tight">
+                  {{ workout.name }}
+                </h2>
+                <p class="mt-1.5 text-sm text-zinc-300/80 leading-relaxed">
+                  {{ workout.description || 'Progressão estruturada com controle de descanso e evolução de carga.' }}
+                </p>
+
+                <div class="mt-6 flex items-center gap-1.5">
+                  @for (s of workout.sets; track $index) {
+                    <span
+                      class="h-1.5 flex-1 rounded-full"
+                      [ngClass]="$index < 3 ? 'bg-[#d4ea4b]' : 'bg-white/20'">
+                    </span>
                   }
                 </div>
               </div>
 
-              <div class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pt-1">
-                @for (ex of filteredCatalog(); track ex.id) {
-                  <button
-                    type="button"
-                    (click)="quickAddCatalogExercise(ex)"
-                    class="px-3 py-1.5 rounded-full bg-[#0e0e11] hover:bg-white/10 border border-white/[0.07] text-xs text-zinc-200 transition">
-                    + {{ ex.name }}
-                  </button>
+              <div class="divide-y divide-white/[0.06] px-1">
+                @for (set of workout.sets; track $index) {
+                  <div
+                    (click)="startSpecificSetTimer(workout, $index)"
+                    class="py-3.5 flex items-center justify-between gap-3 group cursor-pointer hover:bg-white/[0.02] rounded-xl px-2 -mx-2 transition"
+                    title="Iniciar execução a partir desta série">
+                    <div class="min-w-0">
+                      <p class="text-sm font-semibold text-white group-hover:text-[#d4ea4b] transition truncate">
+                        {{ set.exerciseName }}
+                      </p>
+                      <p class="text-xs text-zinc-500 mt-0.5">
+                        {{ set.repetitions }} reps × {{ set.weightKg }} kg · 1RM {{ set.estimatedOneRepMaxKg | number:'1.0-0' }} kg
+                      </p>
+                    </div>
+
+                    <span class="font-display text-sm font-bold text-[#d4ea4b] shrink-0">
+                      {{ formatSecondsClock(set.restSeconds) }}
+                    </span>
+                  </div>
                 }
               </div>
-            </div>
 
-            <datalist id="pulseforge-catalog-list">
-              @for (ex of catalog(); track ex.id) {
-                <option [value]="ex.name"></option>
-              }
-            </datalist>
-          }
-
-          <!-- Dynamic Sets List -->
-          <div class="space-y-3">
-            <div class="flex items-center justify-between">
-              <label class="text-xs font-bold uppercase tracking-wider text-zinc-400">Movimentos & Séries</label>
               <button
                 type="button"
-                (click)="addSetControl('', 10, 20, 90)"
-                class="px-3.5 py-1.5 rounded-full bg-[#d4ea4b]/15 hover:bg-[#d4ea4b]/25 text-[#d4ea4b] text-xs font-bold transition">
-                + Série Manual
+                (click)="startLiveWorkout(0)"
+                class="w-full py-4 rounded-full bg-[#d4ea4b] hover:bg-[#dff35e] active:scale-[0.99] text-[#09090b] font-extrabold text-base tracking-wide transition shadow-[0_8px_30px_rgba(212,234,75,0.22)]">
+                Start Workout
               </button>
+
+              <div class="grid grid-cols-3 gap-2.5">
+                <div class="rounded-2xl bg-[#17171b] border border-white/[0.05] p-3.5">
+                  <p class="font-display text-xl font-bold text-white">{{ currentStreakDays() }}</p>
+                  <p class="text-[11px] text-zinc-500 mt-0.5 leading-tight">dias seguidos</p>
+                </div>
+                <div class="rounded-2xl bg-[#17171b] border border-white/[0.05] p-3.5">
+                  <p class="font-display text-xl font-bold text-white">{{ workout.totalVolumeKg | number:'1.0-0' }}</p>
+                  <p class="text-[11px] text-zinc-500 mt-0.5 leading-tight">kg nesta ficha</p>
+                </div>
+                <div class="rounded-2xl bg-[#17171b] border border-white/[0.05] p-3.5">
+                  <p class="font-display text-xl font-bold text-white">{{ progressSummary()?.totalSessionsCompleted ?? 0 }}</p>
+                  <p class="text-[11px] text-zinc-500 mt-0.5 leading-tight">treinos salvos</p>
+                </div>
+              </div>
             </div>
 
-            <div formArrayName="sets" class="space-y-2.5">
-              @for (ctrl of setsArray.controls; track $index) {
-                <div [formGroupName]="$index" class="rounded-2xl bg-[#18181d] border border-white/[0.06] p-3.5 grid grid-cols-12 gap-2.5 items-end">
-                  <div class="col-span-12 sm:col-span-5">
-                    <label class="block text-[11px] text-zinc-500 mb-1">Exercício</label>
-                    <input
-                      type="text"
-                      list="pulseforge-catalog-list"
-                      formControlName="exerciseName"
-                      placeholder="Ex.: Supino Reto com Barra"
-                      class="w-full rounded-xl bg-[#101013] border border-white/[0.07] focus:border-[#d4ea4b] focus:outline-none px-3 py-2 text-sm text-white" />
+          } @else {
+            @if (activeLiveSet(); as currentSet) {
+              <div
+                class="rounded-[2.25rem] border border-white/[0.1] p-6 sm:p-8 shadow-2xl flex flex-col justify-between min-h-[580px] relative overflow-hidden"
+                style="background: radial-gradient(circle at 20% 25%, rgba(212, 234, 75, 0.24), rgba(20, 22, 16, 0.85) 48%, #0d0d10 90%);">
+
+                <div class="space-y-4">
+                  <div class="flex items-center gap-1.5">
+                    @for (s of liveSessionSets(); track $index) {
+                      <span
+                        class="h-1.5 flex-1 rounded-full transition-all duration-300"
+                        [ngClass]="$index <= liveSetIndex() ? 'bg-[#d4ea4b]' : 'bg-white/15'">
+                      </span>
+                    }
                   </div>
 
-                  <div class="col-span-4 sm:col-span-2">
-                    <label class="block text-[11px] text-zinc-500 mb-1">Reps</label>
-                    <input
-                      type="number"
-                      formControlName="repetitions"
-                      class="w-full rounded-xl bg-[#101013] border border-white/[0.07] focus:border-[#d4ea4b] focus:outline-none px-3 py-2 text-sm text-white" />
-                  </div>
-
-                  <div class="col-span-4 sm:col-span-2">
-                    <label class="block text-[11px] text-zinc-500 mb-1">Kg</label>
-                    <input
-                      type="number"
-                      step="0.5"
-                      formControlName="weightKg"
-                      class="w-full rounded-xl bg-[#101013] border border-white/[0.07] focus:border-[#d4ea4b] focus:outline-none px-3 py-2 text-sm text-white" />
-                  </div>
-
-                  <div class="col-span-3 sm:col-span-2">
-                    <label class="block text-[11px] text-zinc-500 mb-1">Desc (s)</label>
-                    <input
-                      type="number"
-                      step="15"
-                      formControlName="restSeconds"
-                      class="w-full rounded-xl bg-[#101013] border border-white/[0.07] focus:border-[#d4ea4b] focus:outline-none px-3 py-2 text-sm text-white" />
-                  </div>
-
-                  <div class="col-span-1 flex justify-end">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold uppercase tracking-[0.18em] text-[#d4ea4b]">
+                      Modo Ao Vivo · Descanso Ativo
+                    </span>
                     <button
                       type="button"
-                      [disabled]="setsArray.length === 1"
-                      (click)="removeSetControl($index)"
-                      class="w-8 h-9 rounded-xl text-zinc-500 hover:text-rose-400 disabled:opacity-25 transition"
-                      title="Remover">
-                      ✕
+                      (click)="stopLiveSession()"
+                      class="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-xs font-semibold text-zinc-200 transition">
+                      Cancelar ✕
                     </button>
                   </div>
                 </div>
-              }
+
+                <div class="my-6">
+                  <div class="flex items-center justify-between gap-4">
+                    <div class="font-display text-[6.25rem] sm:text-[7.25rem] font-bold leading-none tracking-tighter text-[#d4ea4b] select-none">
+                      {{ remainingSeconds() }}
+                    </div>
+
+                    <div class="relative w-20 h-20 flex items-center justify-center shrink-0">
+                      <svg class="w-20 h-20 -rotate-90" viewBox="0 0 52 52">
+                        <circle cx="26" cy="26" r="22" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="4" />
+                        <circle
+                          cx="26" cy="26" r="22" fill="none"
+                          stroke="#d4ea4b"
+                          stroke-width="4"
+                          stroke-linecap="round"
+                          stroke-dasharray="138.2"
+                          [attr.stroke-dashoffset]="liveRingDashOffset()" />
+                      </svg>
+                      <span class="absolute font-display text-sm font-bold text-white">
+                        {{ liveSetIndex() + 1 }}/{{ liveSessionSets().length }}
+                      </span>
+                    </div>
+                  </div>
+
+                  <h3 class="mt-4 text-3xl font-extrabold text-white tracking-tight leading-tight">
+                    {{ currentSet.exerciseName }}
+                  </h3>
+                  <p class="mt-2 text-sm text-zinc-300">
+                    Série atual: <strong class="text-white">{{ currentSet.repetitions }} reps × {{ currentSet.weightKg }} kg</strong>
+                    · 1RM Est. <strong class="text-[#d4ea4b]">{{ estimateLiveSet1RM(currentSet) }} kg</strong>
+                  </p>
+
+                  <div class="mt-4 inline-flex items-center gap-2 rounded-full bg-black/40 border border-white/10 p-1.5">
+                    <button
+                      type="button"
+                      (click)="adjustLiveWeight(-2.5)"
+                      class="px-3 py-1 rounded-full bg-white/[0.07] hover:bg-white/15 text-xs font-bold text-zinc-200 transition">
+                      -2.5 kg
+                    </button>
+                    <span class="px-2 text-xs font-semibold text-zinc-400">Ajustar Carga Hoje</span>
+                    <button
+                      type="button"
+                      (click)="adjustLiveWeight(2.5)"
+                      class="px-3 py-1 rounded-full bg-[#d4ea4b]/20 hover:bg-[#d4ea4b] hover:text-black text-xs font-bold text-[#d4ea4b] transition">
+                      +2.5 kg
+                    </button>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                  <button
+                    type="button"
+                    (click)="togglePauseLive()"
+                    class="py-4 rounded-full bg-white hover:bg-zinc-200 text-black font-bold text-sm tracking-wide transition">
+                    @if (remainingSeconds() === 0) { Reiniciar }
+                    @else if (timerPaused()) { Retomar }
+                    @else { Pause }
+                  </button>
+
+                  <button
+                    type="button"
+                    [disabled]="loggingSession()"
+                    (click)="skipOrCompleteSet()"
+                    class="py-4 rounded-full border font-bold text-sm tracking-wide transition"
+                    [ngClass]="liveSetIndex() + 1 >= liveSessionSets().length
+                      ? 'bg-[#d4ea4b] hover:bg-[#dff35e] border-[#d4ea4b] text-black font-extrabold'
+                      : 'bg-[#1b1b20] hover:bg-[#25252c] border-white/15 text-white'">
+                    @if (loggingSession()) { Salvando... }
+                    @else if (liveSetIndex() + 1 >= liveSessionSets().length) { Concluir & Salvar }
+                    @else { Skip }
+                  </button>
+                </div>
+              </div>
+            }
+          }
+
+        } @else if (!loading()) {
+          <!-- Empty Studio Panel for New Account -->
+          <div class="rounded-[2.25rem] bg-[#111114] border border-white/[0.08] p-8 text-center space-y-5">
+            <span class="inline-block px-3 py-1 rounded-full bg-[#d4ea4b]/15 text-[#d4ea4b] text-xs font-extrabold uppercase tracking-wider">
+              Bem-vindo ao PulseForge
+            </span>
+            <h2 class="text-2xl font-extrabold text-white">Monte sua Primeira Rotina</h2>
+            <p class="text-sm text-zinc-400 leading-relaxed">
+              Escolha exercícios do catálogo ou adicione movimentos personalizados para começar a registrar seus treinos e evolução de carga.
+            </p>
+            <button
+              type="button"
+              (click)="openCreateModal()"
+              class="w-full py-4 rounded-full bg-[#d4ea4b] hover:bg-[#dff35e] text-black font-extrabold text-sm transition">
+              + Criar Primeira Rotina
+            </button>
+          </div>
+        }
+      </section>
+
+    </div>
+
+    <!-- CREATE / EDIT WORKOUT MODAL (Fixed Header + Scrollable Body + Sticky Footer + Visible Validation) -->
+    @if (isModalOpen()) {
+      <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+        <form
+          [formGroup]="workoutForm"
+          (ngSubmit)="submitWorkout()"
+          novalidate
+          class="w-full max-w-2xl max-h-[92vh] rounded-[2rem] bg-[#121215] border border-white/10 shadow-2xl flex flex-col overflow-hidden">
+
+          <!-- Fixed Header -->
+          <div class="px-7 py-5 border-b border-white/[0.07] flex items-center justify-between shrink-0">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-[#d4ea4b]">Construtor de Treino</span>
+              <h3 class="text-xl font-extrabold text-white mt-0.5">
+                {{ editingWorkoutId() ? 'Editar Rotina' : 'Nova Rotina de Treino' }}
+              </h3>
+            </div>
+
+            <div class="flex items-center gap-4">
+              <div class="text-right hidden sm:block">
+                <p class="text-[11px] text-zinc-500">Volume Total</p>
+                <p class="font-display text-sm font-bold text-[#d4ea4b]">{{ previewFormVolumeKg() | number:'1.0-0' }} kg</p>
+              </div>
+              <button
+                type="button"
+                (click)="closeModal()"
+                class="w-9 h-9 rounded-full bg-[#1c1c21] hover:bg-white hover:text-black text-zinc-400 flex items-center justify-center transition">
+                ✕
+              </button>
             </div>
           </div>
 
-          <div class="pt-4 border-t border-white/[0.07] flex items-center justify-end gap-3">
-            <button
-              type="button"
-              (click)="closeModal()"
-              class="px-5 py-3 rounded-full bg-[#1c1c21] hover:bg-[#26262d] text-sm font-bold text-zinc-300 transition">
-              Cancelar
-            </button>
-            <button
-              type="submit"
-              [disabled]="saving()"
-              class="px-7 py-3 rounded-full bg-[#d4ea4b] hover:bg-[#dff35e] disabled:opacity-50 text-black text-sm font-extrabold transition">
-              {{ saving() ? 'Salvando...' : (editingWorkoutId() ? 'Salvar Rotina' : 'Criar Rotina') }}
-            </button>
+          <!-- Scrollable Middle Form Content -->
+          <div class="flex-1 overflow-y-auto p-7 space-y-6">
+            <div class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">Nome da Rotina *</label>
+                <input
+                  type="text"
+                  formControlName="name"
+                  placeholder="Ex.: Treino A — Peito & Ombros"
+                  class="w-full rounded-2xl bg-[#1a1a1f] border focus:outline-none px-4 py-3 text-sm text-white placeholder-zinc-600 transition"
+                  [ngClass]="isNameInvalid() ? 'border-rose-500 focus:border-rose-400' : 'border-white/[0.07] focus:border-[#d4ea4b]'" />
+                @if (isNameInvalid()) {
+                  <p class="mt-1.5 text-xs text-rose-400">Dê um nome para identificar sua rotina.</p>
+                }
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">Notas / Foco Muscular (opcional)</label>
+                <input
+                  type="text"
+                  formControlName="description"
+                  placeholder="Ex.: Segundas e quintas · foco em progressão de carga"
+                  class="w-full rounded-2xl bg-[#1a1a1f] border border-white/[0.07] focus:border-[#d4ea4b] focus:outline-none px-4 py-3 text-sm text-white placeholder-zinc-600" />
+              </div>
+            </div>
+
+            @if (catalog().length > 0) {
+              <div class="rounded-2xl bg-[#16161b] border border-white/[0.06] p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">
+                    Catálogo de Exercícios (clique para adicionar)
+                  </span>
+                  <div class="flex flex-wrap gap-1">
+                    @for (g of muscleGroupLabels; track g.key) {
+                      <button
+                        type="button"
+                        (click)="selectedMuscleFilter.set(g.key)"
+                        class="px-2.5 py-1 rounded-full text-[11px] font-bold transition"
+                        [ngClass]="selectedMuscleFilter() === g.key
+                          ? 'bg-[#d4ea4b] text-black'
+                          : 'bg-[#222229] text-zinc-400 hover:text-white'">
+                        {{ g.label }}
+                      </button>
+                    }
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto pt-1">
+                  @for (ex of filteredCatalog(); track ex.id) {
+                    <button
+                      type="button"
+                      (click)="quickAddCatalogExercise(ex)"
+                      class="px-3 py-1.5 rounded-full bg-[#0e0e11] hover:bg-[#d4ea4b] hover:text-black border border-white/[0.07] text-xs font-medium text-zinc-200 transition">
+                      + {{ ex.name }}
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <datalist id="pulseforge-catalog-list">
+                @for (ex of catalog(); track ex.id) {
+                  <option [value]="ex.name"></option>
+                }
+              </datalist>
+            }
+
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold uppercase tracking-wider text-zinc-400">
+                  Movimentos & Séries ({{ setsArray.length }})
+                </label>
+                <button
+                  type="button"
+                  (click)="addSetControl('', 10, 20, 90)"
+                  class="px-3.5 py-1.5 rounded-full bg-[#d4ea4b]/15 hover:bg-[#d4ea4b]/25 text-[#d4ea4b] text-xs font-bold transition">
+                  + Série Manual
+                </button>
+              </div>
+
+              <div class="space-y-2.5">
+                @for (ctrl of setsArray.controls; track ctrl; let idx = $index) {
+                  <div [formGroup]="ctrl" class="rounded-2xl bg-[#18181d] border border-white/[0.06] p-3.5 grid grid-cols-12 gap-2.5 items-end">
+                    <div class="col-span-12 sm:col-span-5">
+                      <label class="block text-[11px] text-zinc-500 mb-1">Exercício *</label>
+                      <input
+                        type="text"
+                        list="pulseforge-catalog-list"
+                        formControlName="exerciseName"
+                        placeholder="Ex.: Supino Reto com Barra"
+                        class="w-full rounded-xl bg-[#101013] border focus:outline-none px-3 py-2 text-sm text-white transition"
+                        [ngClass]="isSetFieldInvalid(ctrl, 'exerciseName') ? 'border-rose-500' : 'border-white/[0.07] focus:border-[#d4ea4b]'" />
+                    </div>
+
+                    <div class="col-span-4 sm:col-span-2">
+                      <label class="block text-[11px] text-zinc-500 mb-1">Reps</label>
+                      <input
+                        type="number"
+                        min="1"
+                        step="1"
+                        formControlName="repetitions"
+                        class="w-full rounded-xl bg-[#101013] border focus:outline-none px-3 py-2 text-sm text-white"
+                        [ngClass]="isSetFieldInvalid(ctrl, 'repetitions') ? 'border-rose-500' : 'border-white/[0.07] focus:border-[#d4ea4b]'" />
+                    </div>
+
+                    <div class="col-span-4 sm:col-span-2">
+                      <label class="block text-[11px] text-zinc-500 mb-1">Kg</label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="any"
+                        formControlName="weightKg"
+                        class="w-full rounded-xl bg-[#101013] border focus:outline-none px-3 py-2 text-sm text-white"
+                        [ngClass]="isSetFieldInvalid(ctrl, 'weightKg') ? 'border-rose-500' : 'border-white/[0.07] focus:border-[#d4ea4b]'" />
+                    </div>
+
+                    <div class="col-span-3 sm:col-span-2">
+                      <label class="block text-[11px] text-zinc-500 mb-1">Desc (s)</label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="any"
+                        formControlName="restSeconds"
+                        class="w-full rounded-xl bg-[#101013] border focus:outline-none px-3 py-2 text-sm text-white"
+                        [ngClass]="isSetFieldInvalid(ctrl, 'restSeconds') ? 'border-rose-500' : 'border-white/[0.07] focus:border-[#d4ea4b]'" />
+                    </div>
+
+                    <div class="col-span-1 flex justify-end">
+                      <button
+                        type="button"
+                        [disabled]="setsArray.length === 1"
+                        (click)="removeSetControl(idx)"
+                        class="w-8 h-9 rounded-xl text-zinc-500 hover:text-rose-400 disabled:opacity-25 transition"
+                        title="Remover série">
+                        ✕
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+
+          <!-- Sticky Modal Footer with Always-Visible Validation Messages -->
+          <div class="px-7 py-4 border-t border-white/[0.07] bg-[#101013] shrink-0 space-y-3">
+            @if (fieldErrors().length > 0) {
+              <div class="rounded-2xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-200 space-y-1">
+                @for (err of fieldErrors(); track err) {
+                  <p>• {{ err }}</p>
+                }
+              </div>
+            }
+
+            <div class="flex items-center justify-end gap-3">
+              <button
+                type="button"
+                (click)="closeModal()"
+                class="px-5 py-3 rounded-full bg-[#1c1c21] hover:bg-[#26262d] text-sm font-bold text-zinc-300 transition">
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                [disabled]="saving()"
+                class="px-7 py-3 rounded-full bg-[#d4ea4b] hover:bg-[#dff35e] disabled:opacity-50 text-black text-sm font-extrabold transition">
+                {{ saving() ? 'Salvando...' : (editingWorkoutId() ? 'Salvar Rotina' : 'Criar Rotina') }}
+              </button>
+            </div>
           </div>
         </form>
       </div>
-    </div>
-  }
-</div>
+    }
+  </div>
+}

@@ -4,10 +4,11 @@ import com.pulseforge.core.domain.WorkoutSession;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 
 public interface GetProgressSummaryInputPort {
 
-    ProgressSummary execute();
+    ProgressSummary execute(UUID userId);
 
     record ProgressSummary(
             int currentStreakDays,

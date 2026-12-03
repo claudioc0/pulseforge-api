@@ -12,6 +12,7 @@ import {
   SaveWorkoutPayload,
   Workout
 } from './core/models/workout.model';
+import { AuthService } from './core/services/auth.service';
 import { WorkoutService } from './core/services/workout.service';
 
 interface MonthMatrix {
@@ -27,14 +28,32 @@ interface MonthMatrix {
   styleUrl: './app.component.css'
 })
 export class AppComponent implements OnInit, OnDestroy {
+  readonly authService = inject(AuthService);
   private readonly workoutService = inject(WorkoutService);
   private readonly fb = inject(FormBuilder);
 
+  // Auth UI state
+  readonly authTab = signal<'login' | 'register'>('login');
+  readonly authSubmitting = signal<boolean>(false);
+  readonly authError = signal<string | null>(null);
+
+  readonly loginForm: FormGroup = this.fb.group({
+    email: ['demo@pulseforge.dev', [Validators.required, Validators.email]],
+    password: ['demo123', [Validators.required]]
+  });
+
+  readonly registerForm: FormGroup = this.fb.group({
+    name: ['', [Validators.required, Validators.maxLength(100)]],
+    email: ['', [Validators.required, Validators.email, Validators.maxLength(150)]],
+    password: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(100)]]
+  });
+
+  // Workspace Data state
   readonly workouts = signal<Workout[]>([]);
   readonly catalog = signal<CatalogExercise[]>([]);
   readonly progressSummary = signal<ProgressSummary | null>(null);
 
-  readonly loading = signal<boolean>(true);
+  readonly loading = signal<boolean>(false);
   readonly saving = signal<boolean>(false);
   readonly loggingSession = signal<boolean>(false);
   readonly apiError = signal<string | null>(null);
@@ -73,6 +92,15 @@ export class AppComponent implements OnInit, OnDestroy {
 
   // PR Celebration banner state
   readonly unlockedPRs = signal<PersonalRecordItem[]>([]);
+
+  readonly userInitials = computed(() => {
+    const name = this.authService.currentUser()?.name?.trim() ?? '';
+    if (!name) return 'PF';
+    const parts = name.split(/\s+/);
+    return parts.length > 1
+      ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+      : name.slice(0, 2).toUpperCase();
+  });
 
   readonly filteredCatalog = computed(() => {
     const group = this.selectedMuscleFilter();
@@ -113,15 +141,15 @@ export class AppComponent implements OnInit, OnDestroy {
   });
 
   readonly totalWorkoutsCount = computed(() => this.workouts().length);
-
   readonly currentStreakDays = computed(() => this.progressSummary()?.currentStreakDays ?? 0);
-
   readonly lastSevenDaysVolumeKg = computed(() =>
     Math.round(this.progressSummary()?.lastSevenDaysVolumeKg ?? 0)
   );
 
   readonly volumeFillPercent = computed(() => {
-    const pct = (this.lastSevenDaysVolumeKg() / 8000) * 100;
+    const v = this.lastSevenDaysVolumeKg();
+    if (v <= 0) return 0;
+    const pct = (v / 8000) * 100;
     return Math.min(Math.max(pct, 16), 94);
   });
 
@@ -133,7 +161,7 @@ export class AppComponent implements OnInit, OnDestroy {
         e1rm: Math.round(lb[0].bestOneRepMaxKg)
       };
     }
-    let best = { exerciseName: 'Sem histórico', e1rm: 0 };
+    let best = { exerciseName: 'Sem séries ainda', e1rm: 0 };
     for (const workout of this.workouts()) {
       for (const set of workout.sets) {
         if (set.estimatedOneRepMaxKg > best.e1rm) {
@@ -147,7 +175,6 @@ export class AppComponent implements OnInit, OnDestroy {
   readonly leaderboardEntries = computed(() => this.progressSummary()?.leaderboard ?? []);
   readonly recentSessions = computed(() => this.progressSummary()?.recentSessions ?? []);
 
-  // Real 3-month consistency dot matrix computed from backend activeDatesLast90Days
   readonly consistencyMonths = computed<MonthMatrix[]>(() => {
     const activeSet = new Set(this.progressSummary()?.activeDatesLast90Days ?? []);
     const now = new Date();
@@ -189,28 +216,109 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.refreshAllData();
+    if (this.authService.isAuthenticated()) {
+      this.refreshAllData();
+    }
   }
 
   ngOnDestroy(): void {
     this.clearTimer();
   }
 
+  // Authentication Handlers
+  submitDemoAccess(): void {
+    this.authSubmitting.set(true);
+    this.authError.set(null);
+    this.authService.loginDemo().subscribe({
+      next: () => {
+        this.authSubmitting.set(false);
+        this.selectedWorkoutId.set(null);
+        this.refreshAllData();
+      },
+      error: () => {
+        this.authSubmitting.set(false);
+        this.authError.set('Servidor temporariamente indisponível. Tente novamente em instantes.');
+      }
+    });
+  }
+
+  submitLogin(): void {
+    if (this.loginForm.invalid) {
+      this.loginForm.markAllAsTouched();
+      this.authError.set('Preencha um e-mail válido e sua senha para entrar.');
+      return;
+    }
+    this.authSubmitting.set(true);
+    this.authError.set(null);
+    this.authService.login(this.loginForm.getRawValue()).subscribe({
+      next: () => {
+        this.authSubmitting.set(false);
+        this.selectedWorkoutId.set(null);
+        this.refreshAllData();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.authSubmitting.set(false);
+        const problem = err.error as ProblemDetailError | undefined;
+        this.authError.set(problem?.detail ?? 'E-mail ou senha incorretos.');
+      }
+    });
+  }
+
+  submitRegister(): void {
+    if (this.registerForm.invalid) {
+      this.registerForm.markAllAsTouched();
+      this.authError.set('Informe seu nome, um e-mail válido e uma senha de pelo menos 6 caracteres.');
+      return;
+    }
+    this.authSubmitting.set(true);
+    this.authError.set(null);
+    this.authService.register(this.registerForm.getRawValue()).subscribe({
+      next: () => {
+        this.authSubmitting.set(false);
+        this.selectedWorkoutId.set(null);
+        this.refreshAllData();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.authSubmitting.set(false);
+        const problem = err.error as ProblemDetailError | undefined;
+        this.authError.set(problem?.detail ?? 'Não foi possível concluir seu cadastro.');
+      }
+    });
+  }
+
+  logoutUser(): void {
+    this.stopLiveSession();
+    this.authService.logout();
+    this.workouts.set([]);
+    this.progressSummary.set(null);
+    this.selectedWorkoutId.set(null);
+    this.unlockedPRs.set([]);
+  }
+
   refreshAllData(): void {
+    if (!this.authService.isAuthenticated()) {
+      return;
+    }
     this.loading.set(true);
     this.apiError.set(null);
 
     this.workoutService.listWorkouts(0, 20).subscribe({
       next: (page) => {
         this.workouts.set(page.items);
-        if (page.items.length > 0 && !this.selectedWorkoutId()) {
-          this.selectedWorkoutId.set(page.items[0].id);
+        if (page.items.length > 0) {
+          const currentSelected = this.selectedWorkoutId();
+          const exists = page.items.some((w) => w.id === currentSelected);
+          if (!currentSelected || !exists) {
+            this.selectedWorkoutId.set(page.items[0].id);
+          }
         }
         this.loading.set(false);
       },
-      error: () => {
+      error: (err: HttpErrorResponse) => {
         this.loading.set(false);
-        this.apiError.set('API indisponível em localhost:8080. Aguarde a inicialização do Spring Boot.');
+        if (err.status !== 401) {
+          this.apiError.set('Não foi possível sincronizar suas rotinas no momento.');
+        }
       }
     });
 
@@ -275,7 +383,6 @@ export class AppComponent implements OnInit, OnDestroy {
     return circumference * (1 - progress);
   }
 
-  // Live Studio Execution & Real Session Logging
   startLiveWorkout(startIndex = 0): void {
     const workout = this.selectedWorkout();
     if (!workout || workout.sets.length === 0) {
@@ -384,7 +491,7 @@ export class AppComponent implements OnInit, OnDestroy {
         error: () => {
           this.loggingSession.set(false);
           this.stopLiveSession();
-          this.apiError.set('Erro ao registrar sessão concluída na API.');
+          this.apiError.set('Não foi possível salvar a sessão concluída.');
         }
       });
   }
@@ -400,14 +507,14 @@ export class AppComponent implements OnInit, OnDestroy {
     this.remainingSeconds.set(0);
   }
 
-  // Modal CRUD + Quick Catalog Picker
+  // Modal CRUD + Robust Form Validation Feedback
   openCreateModal(): void {
     this.editingWorkoutId.set(null);
     this.fieldErrors.set([]);
     this.selectedMuscleFilter.set('ALL');
     this.workoutForm.reset({ name: '', description: '' });
     this.setsArray.clear();
-    this.addSetControl('Supino Reto com Barra', 8, 80, 120);
+    this.addSetControl('', 10, 20, 90);
     this.isModalOpen.set(true);
   }
 
@@ -433,18 +540,20 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   quickAddCatalogExercise(exercise: CatalogExercise): void {
+    this.fieldErrors.set([]);
     const firstEmpty = this.setsArray.controls.find(
       (c) => !String(c.get('exerciseName')?.value ?? '').trim()
     );
     if (firstEmpty) {
-      firstEmpty.patchValue({ exerciseName: exercise.name });
+      const defaultWeight = exercise.equipment === 'BODYWEIGHT' ? 0 : 30;
+      firstEmpty.patchValue({ exerciseName: exercise.name, weightKg: defaultWeight });
       return;
     }
-    const defaultWeight = exercise.equipment === 'BODYWEIGHT' ? 0 : 40;
+    const defaultWeight = exercise.equipment === 'BODYWEIGHT' ? 0 : 30;
     this.addSetControl(exercise.name, 10, defaultWeight, 90);
   }
 
-  addSetControl(exerciseName = '', repetitions = 10, weightKg = 40, restSeconds = 90): void {
+  addSetControl(exerciseName = '', repetitions = 10, weightKg = 20, restSeconds = 90): void {
     const group = this.fb.group({
       exerciseName: [exerciseName, [Validators.required, Validators.maxLength(100)]],
       repetitions: [repetitions, [Validators.required, Validators.min(1)]],
@@ -460,6 +569,16 @@ export class AppComponent implements OnInit, OnDestroy {
     }
   }
 
+  isNameInvalid(): boolean {
+    const ctrl = this.workoutForm.get('name');
+    return Boolean(ctrl && ctrl.invalid && ctrl.touched);
+  }
+
+  isSetFieldInvalid(group: FormGroup, field: string): boolean {
+    const ctrl = group.get(field);
+    return Boolean(ctrl && ctrl.invalid && ctrl.touched);
+  }
+
   previewFormVolumeKg(): number {
     return this.setsArray.controls.reduce((sum, ctrl) => {
       const reps = Number(ctrl.get('repetitions')?.value) || 0;
@@ -469,25 +588,70 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   submitWorkout(): void {
-    if (this.workoutForm.invalid) {
+    this.fieldErrors.set([]);
+
+    // Remove trailing empty manual rows if at least one filled exercise exists
+    const filledControls = this.setsArray.controls.filter(
+      (c) => String(c.get('exerciseName')?.value ?? '').trim().length > 0
+    );
+    if (filledControls.length > 0 && filledControls.length < this.setsArray.length) {
+      for (let i = this.setsArray.length - 1; i >= 0; i--) {
+        if (!String(this.setsArray.at(i).get('exerciseName')?.value ?? '').trim()) {
+          this.setsArray.removeAt(i);
+        }
+      }
+    }
+
+    const routineName = String(this.workoutForm.get('name')?.value ?? '').trim();
+    const validationMessages: string[] = [];
+
+    if (!routineName) {
+      validationMessages.push('Informe um nome para a rotina (ex.: Treino A — Superior).');
+    }
+
+    this.setsArray.controls.forEach((ctrl, idx) => {
+      const exName = String(ctrl.get('exerciseName')?.value ?? '').trim();
+      const reps = Number(ctrl.get('repetitions')?.value);
+      const weight = Number(ctrl.get('weightKg')?.value);
+      const rest = Number(ctrl.get('restSeconds')?.value);
+
+      if (!exName) {
+        validationMessages.push(`Série #${idx + 1}: selecione ou digite o nome do exercício.`);
+      }
+      if (!Number.isFinite(reps) || reps < 1) {
+        validationMessages.push(`Série #${idx + 1}: repetições devem ser no mínimo 1.`);
+      }
+      if (!Number.isFinite(weight) || weight < 0) {
+        validationMessages.push(`Série #${idx + 1}: carga não pode ser negativa.`);
+      }
+      if (!Number.isFinite(rest) || rest < 0) {
+        validationMessages.push(`Série #${idx + 1}: descanso não pode ser negativo.`);
+      }
+    });
+
+    if (this.workoutForm.invalid || validationMessages.length > 0) {
       this.workoutForm.markAllAsTouched();
+      this.fieldErrors.set(
+        validationMessages.length > 0
+          ? validationMessages
+          : ['Preencha todos os campos obrigatórios antes de salvar.']
+      );
       return;
     }
 
     const raw = this.workoutForm.getRawValue();
     const payload: SaveWorkoutPayload = {
-      name: raw.name.trim(),
+      name: routineName,
       description: raw.description?.trim() || null,
       sets: raw.sets.map((s: Record<string, unknown>) => ({
         exerciseName: String(s['exerciseName']).trim(),
-        repetitions: Number(s['repetitions']),
+        repetitions: Math.round(Number(s['repetitions'])),
         weightKg: Number(s['weightKg']),
-        restSeconds: Number(s['restSeconds'])
+        restSeconds: Math.round(Number(s['restSeconds']))
       }))
     };
 
     this.saving.set(true);
-    this.fieldErrors.set([]);
 
     const editId = this.editingWorkoutId();
     const request$ = editId
@@ -498,6 +662,7 @@ export class AppComponent implements OnInit, OnDestroy {
       next: (saved) => {
         this.saving.set(false);
         this.isModalOpen.set(false);
+        this.activeNav.set('workouts');
         this.selectedWorkoutId.set(saved.id);
         this.refreshAllData();
       },
@@ -505,11 +670,11 @@ export class AppComponent implements OnInit, OnDestroy {
         this.saving.set(false);
         const problem = err.error as ProblemDetailError | undefined;
         if (problem?.errors) {
-          this.fieldErrors.set(Object.entries(problem.errors).map(([k, v]) => `${k}: ${v}`));
+          this.fieldErrors.set(Object.values(problem.errors));
         } else if (problem?.detail) {
           this.fieldErrors.set([problem.detail]);
         } else {
-          this.fieldErrors.set(['Falha ao salvar rotina na API.']);
+          this.fieldErrors.set(['Não foi possível salvar a rotina. Verifique sua conexão e tente novamente.']);
         }
       }
     });

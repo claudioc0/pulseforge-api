@@ -5,5 +5,5 @@ import com.pulseforge.core.domain.Workout;
 import java.util.UUID;
 
 public interface GetWorkoutByIdInputPort {
-    Workout execute(UUID id);
+    Workout execute(UUID userId, UUID id);
 }

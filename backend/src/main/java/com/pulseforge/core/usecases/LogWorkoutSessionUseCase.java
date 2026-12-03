@@ -23,6 +23,7 @@ public final class LogWorkoutSessionUseCase implements LogWorkoutSessionInputPor
     @Override
     public LoggedSessionResult execute(LogSessionCommand command) {
         Objects.requireNonNull(command, "command must not be null");
+        Objects.requireNonNull(command.userId(), "command.userId must not be null");
         if (command.sets() == null || command.sets().isEmpty()) {
             throw new WorkoutValidationException("Completed session must contain at least one exercise set");
         }
@@ -36,9 +37,10 @@ public final class LogWorkoutSessionUseCase implements LogWorkoutSessionInputPor
                 })
                 .toList();
 
-        List<WorkoutSession> previousSessions = sessionRepository.findAllOrderByCompletedAtDesc();
+        List<WorkoutSession> previousSessions = sessionRepository.findAllByUserIdOrderByCompletedAtDesc(command.userId());
 
         WorkoutSession newSession = WorkoutSession.log(
+                command.userId(),
                 command.workoutId(),
                 command.workoutName(),
                 command.durationSeconds(),

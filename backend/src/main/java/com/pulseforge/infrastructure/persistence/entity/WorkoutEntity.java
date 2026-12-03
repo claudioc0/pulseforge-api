@@ -15,6 +15,9 @@ public class WorkoutEntity {
     @Id
     private UUID id;
 
+    @Column(name = "user_id", nullable = false)
+    private UUID userId;
+
     @Column(nullable = false, length = 100)
     private String name;
 
@@ -34,8 +37,9 @@ public class WorkoutEntity {
 
     public WorkoutEntity() {}
 
-    public WorkoutEntity(UUID id, String name, String description, Instant createdAt, Instant updatedAt) {
+    public WorkoutEntity(UUID id, UUID userId, String name, String description, Instant createdAt, Instant updatedAt) {
         this.id = id;
+        this.userId = userId;
         this.name = name;
         this.description = description;
         this.createdAt = createdAt;
@@ -56,6 +60,8 @@ public class WorkoutEntity {
 
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
+    public UUID getUserId() { return userId; }
+    public void setUserId(UUID userId) { this.userId = userId; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
     public String getDescription() { return description; }

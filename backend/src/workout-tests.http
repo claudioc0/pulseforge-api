@@ -1,56 +1,42 @@
-### 1. Listar Treinos Paginados
+### 1. Login Rápido na Conta Demo (copie o accessToken retornado)
+POST http://localhost:8080/api/v1/auth/demo
+Accept: application/json
+
+### 2. Listar Catálogo de Exercícios por Grupo Muscular
+GET http://localhost:8080/api/v1/exercises?muscleGroup=CHEST
+Authorization: Bearer {{token}}
+
+### 3. Listar Fichas de Treino do Atleta Autenticado
 GET http://localhost:8080/api/v1/workouts?page=0&size=10
-Accept: application/json
+Authorization: Bearer {{token}}
 
-### 2. Criar um Novo Treino
+### 4. Criar uma Nova Ficha de Treino
 POST http://localhost:8080/api/v1/workouts
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "name": "Treino de Força Superior",
-  "description": "Foco em progressão de carga no peitoral e tríceps",
+  "name": "Upper Power — Peitoral e Costas",
+  "description": "Progressão linear nos compostos",
   "sets": [
-    {
-      "exerciseName": "Supino Reto",
-      "repetitions": 10,
-      "weightKg": 80.0,
-      "restSeconds": 90
-    },
-    {
-      "exerciseName": "Tríceps Pulley",
-      "repetitions": 12,
-      "weightKg": 35.0,
-      "restSeconds": 60
-    }
+    { "exerciseName": "Supino Reto com Barra", "repetitions": 6, "weightKg": 92.5, "restSeconds": 150 },
+    { "exerciseName": "Remada Curvada Pronada", "repetitions": 8, "weightKg": 75.0, "restSeconds": 120 }
   ]
 }
 
-### 3. Buscar Treino por ID (exemplo do seed inicial)
-GET http://localhost:8080/api/v1/workouts/11111111-1111-1111-1111-111111111111
-Accept: application/json
-
-### 4. Atualizar Treino Existente
-PUT http://localhost:8080/api/v1/workouts/11111111-1111-1111-1111-111111111111
+### 5. Registrar Sessão Concluída (Detecta PRs Automaticamente)
+POST http://localhost:8080/api/v1/sessions
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "name": "Push A — Força de Peito & Ombros (Semana 2)",
-  "description": "Sobrecarga progressiva: +2.5kg no Supino Reto",
+  "workoutName": "Upper Power — Peitoral e Costas",
+  "durationSeconds": 2400,
   "sets": [
-    {
-      "exerciseName": "Supino Reto com Barra",
-      "repetitions": 6,
-      "weightKg": 92.5,
-      "restSeconds": 150
-    },
-    {
-      "exerciseName": "Desenvolvimento Militar",
-      "repetitions": 8,
-      "weightKg": 52.5,
-      "restSeconds": 120
-    }
+    { "exerciseName": "Supino Reto com Barra", "repetitions": 6, "weightKg": 95.0, "restSeconds": 150 }
   ]
 }
 
-### 5. Excluir Treino
-DELETE http://localhost:8080/api/v1/workouts/33333333-3333-3333-3333-333333333333
+### 6. Resumo de Consistência (90d), Ofensiva (Streak) e Ranking de 1RM
+GET http://localhost:8080/api/v1/analytics/summary
+Authorization: Bearer {{token}}

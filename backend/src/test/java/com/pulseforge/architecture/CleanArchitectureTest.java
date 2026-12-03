@@ -11,12 +11,6 @@ import org.junit.jupiter.api.Test;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 
-/**
- * Architecture guard tests using ArchUnit.
- *
- * <p>Enforces Clean Architecture dependency rules AND guarantees that no external
- * framework annotations or classes (Spring, Jakarta, Hibernate) leak into the core.</p>
- */
 @DisplayName("Clean Architecture Dependency Rules")
 class CleanArchitectureTest {
 
@@ -28,6 +22,7 @@ class CleanArchitectureTest {
     private static final String INFRASTRUCTURE_PACKAGE   = BASE_PACKAGE + ".infrastructure..";
     private static final String DELIVERY_PACKAGE         = BASE_PACKAGE + ".infrastructure.delivery..";
     private static final String PERSISTENCE_PACKAGE      = BASE_PACKAGE + ".infrastructure.persistence..";
+    private static final String SECURITY_PACKAGE         = BASE_PACKAGE + ".infrastructure.security..";
     private static final String CONFIGURATION_PACKAGE    = BASE_PACKAGE + ".infrastructure.configuration..";
 
     private static JavaClasses allClasses;
@@ -51,14 +46,15 @@ class CleanArchitectureTest {
     }
 
     @Test
-    @DisplayName("Core (domain and use cases) must not depend on Spring, Jakarta, or Hibernate")
+    @DisplayName("Core (domain and use cases) must not depend on Spring, Jakarta, Hibernate, or Nimbus")
     void coreMustNotDependOnExternalFrameworks() {
         ArchRule rule = noClasses()
                 .that().resideInAPackage(CORE_PACKAGE)
                 .should().dependOnClassesThat().resideInAnyPackage(
                         "org.springframework..",
                         "jakarta..",
-                        "org.hibernate.."
+                        "org.hibernate..",
+                        "com.nimbusds.."
                 )
                 .because("core domain and use cases must remain 100% pure Java without framework coupling");
 
@@ -77,21 +73,21 @@ class CleanArchitectureTest {
     }
 
     @Test
-    @DisplayName("Delivery layer must not import persistence internals directly")
-    void deliveryMustNotDependOnPersistence() {
+    @DisplayName("Delivery layer must not import persistence or security adapter internals directly")
+    void deliveryMustNotDependOnPersistenceOrSecurityAdapters() {
         ArchRule rule = noClasses()
                 .that().resideInAPackage(DELIVERY_PACKAGE)
-                .should().dependOnClassesThat().resideInAPackage(PERSISTENCE_PACKAGE)
-                .because("controllers must communicate with persistence only through use case ports");
+                .should().dependOnClassesThat().resideInAnyPackage(PERSISTENCE_PACKAGE, SECURITY_PACKAGE)
+                .because("controllers must communicate with adapters exclusively through use case ports");
 
         rule.check(allClasses);
     }
 
     @Test
-    @DisplayName("Delivery and Persistence adapters must depend on Ports, never concrete UseCases")
+    @DisplayName("Delivery, Persistence, and Security adapters must depend on Ports, never concrete UseCases")
     void adaptersMustNotDependOnConcreteUseCases() {
         ArchRule rule = noClasses()
-                .that().resideInAnyPackage(DELIVERY_PACKAGE, PERSISTENCE_PACKAGE)
+                .that().resideInAnyPackage(DELIVERY_PACKAGE, PERSISTENCE_PACKAGE, SECURITY_PACKAGE)
                 .should().dependOnClassesThat().haveSimpleNameEndingWith("UseCase")
                 .because("adapters must interact with the core exclusively through input/output port interfaces");
 
@@ -107,12 +103,14 @@ class CleanArchitectureTest {
                 .layer("UseCases")      .definedBy(CORE_USECASES_PACKAGE)
                 .layer("Delivery")      .definedBy(DELIVERY_PACKAGE)
                 .layer("Persistence")   .definedBy(PERSISTENCE_PACKAGE)
+                .layer("Security")      .definedBy(SECURITY_PACKAGE)
                 .layer("Configuration") .definedBy(CONFIGURATION_PACKAGE)
-                .whereLayer("Domain")        .mayOnlyBeAccessedByLayers("UseCases", "Persistence", "Configuration", "Delivery")
-                .whereLayer("UseCases")      .mayOnlyBeAccessedByLayers("Configuration", "Delivery", "Persistence")
+                .whereLayer("Domain")        .mayOnlyBeAccessedByLayers("UseCases", "Persistence", "Security", "Configuration", "Delivery")
+                .whereLayer("UseCases")      .mayOnlyBeAccessedByLayers("Configuration", "Delivery", "Persistence", "Security")
                 .whereLayer("Persistence")   .mayOnlyBeAccessedByLayers("Configuration")
+                .whereLayer("Security")      .mayOnlyBeAccessedByLayers("Configuration")
                 .whereLayer("Delivery")      .mayNotBeAccessedByAnyLayer()
-                .because("Clean Architecture mandates inward dependencies (adapters implement/call use case ports)");
+                .because("Clean Architecture mandates inward dependencies across all rings");
 
         rule.check(allClasses);
     }

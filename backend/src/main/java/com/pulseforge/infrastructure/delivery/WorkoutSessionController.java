@@ -10,9 +10,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/sessions")
@@ -26,8 +29,12 @@ public class WorkoutSessionController {
     }
 
     @PostMapping
-    @Operation(summary = "Registra uma sessão de treino concluída e retorna eventuais PRs batidos")
-    public ResponseEntity<LoggedSessionResponse> logSession(@RequestBody @Valid LogWorkoutSessionRequest request) {
+    @Operation(summary = "Registra uma sessão de treino concluída para o atleta autenticado e retorna PRs batidos")
+    public ResponseEntity<LoggedSessionResponse> logSession(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestBody @Valid LogWorkoutSessionRequest request
+    ) {
+        UUID userId = UUID.fromString(jwt.getSubject());
         List<LogSessionCommand.CompletedSetCommand> sets = request.sets().stream()
                 .map(s -> new LogSessionCommand.CompletedSetCommand(
                         s.exerciseName(),
@@ -38,6 +45,7 @@ public class WorkoutSessionController {
                 .toList();
 
         LogSessionCommand command = new LogSessionCommand(
+                userId,
                 request.workoutId(),
                 request.workoutName(),
                 request.durationSeconds(),

@@ -9,6 +9,7 @@ public interface UpdateWorkoutInputPort {
     Workout execute(UpdateWorkoutCommand command);
 
     record UpdateWorkoutCommand(
+            UUID userId,
             UUID id,
             String name,
             String description,

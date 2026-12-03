@@ -11,6 +11,7 @@ public interface LogWorkoutSessionInputPort {
     LoggedSessionResult execute(LogSessionCommand command);
 
     record LogSessionCommand(
+            UUID userId,
             UUID workoutId,
             String workoutName,
             int durationSeconds,

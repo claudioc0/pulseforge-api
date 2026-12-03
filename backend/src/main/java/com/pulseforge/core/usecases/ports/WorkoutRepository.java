@@ -10,11 +10,11 @@ import java.util.UUID;
 public interface WorkoutRepository {
     Workout save(Workout workout);
 
-    Optional<Workout> findById(UUID id);
+    Optional<Workout> findByIdAndUserId(UUID id, UUID userId);
 
-    PageResult<Workout> findAll(PageQuery pageQuery);
+    PageResult<Workout> findAllByUserId(UUID userId, PageQuery pageQuery);
 
-    boolean existsById(UUID id);
+    boolean existsByIdAndUserId(UUID id, UUID userId);
 
-    void deleteById(UUID id);
+    void deleteByIdAndUserId(UUID id, UUID userId);
 }

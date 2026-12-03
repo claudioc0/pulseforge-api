@@ -15,6 +15,9 @@ public class WorkoutSessionEntity {
     @Id
     private UUID id;
 
+    @Column(name = "user_id", nullable = false)
+    private UUID userId;
+
     @Column(name = "workout_id")
     private UUID workoutId;
 
@@ -34,8 +37,16 @@ public class WorkoutSessionEntity {
 
     public WorkoutSessionEntity() {}
 
-    public WorkoutSessionEntity(UUID id, UUID workoutId, String workoutName, int durationSeconds, Instant completedAt) {
+    public WorkoutSessionEntity(
+            UUID id,
+            UUID userId,
+            UUID workoutId,
+            String workoutName,
+            int durationSeconds,
+            Instant completedAt
+    ) {
         this.id = id;
+        this.userId = userId;
         this.workoutId = workoutId;
         this.workoutName = workoutName;
         this.durationSeconds = durationSeconds;
@@ -49,6 +60,8 @@ public class WorkoutSessionEntity {
 
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
+    public UUID getUserId() { return userId; }
+    public void setUserId(UUID userId) { this.userId = userId; }
     public UUID getWorkoutId() { return workoutId; }
     public void setWorkoutId(UUID workoutId) { this.workoutId = workoutId; }
     public String getWorkoutName() { return workoutName; }

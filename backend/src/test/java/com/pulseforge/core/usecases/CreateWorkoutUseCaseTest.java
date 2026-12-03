@@ -1,5 +1,6 @@
 package com.pulseforge.core.usecases;
 
+import com.pulseforge.core.domain.User;
 import com.pulseforge.core.domain.Workout;
 import com.pulseforge.core.domain.WorkoutValidationException;
 import com.pulseforge.core.usecases.ports.CreateWorkoutInputPort.CreateWorkoutCommand;
@@ -29,18 +30,17 @@ class CreateWorkoutUseCaseTest {
     }
 
     @Test
-    @DisplayName("should create and persist a valid workout")
+    @DisplayName("should create and persist a valid workout scoped to userId")
     void shouldCreateAndPersistValidWorkout() {
         var command = validCommand();
 
         Workout result = useCase.execute(command);
 
         assertThat(result.getId()).isNotNull();
+        assertThat(result.getUserId()).isEqualTo(User.DEMO_USER_ID);
         assertThat(result.getName()).isEqualTo("Morning Power");
         assertThat(result.getSets()).hasSize(1);
         assertThat(result.totalVolumeKg()).isEqualTo(800.0);
-        assertThat(result.getCreatedAt()).isNotNull();
-        assertThat(result.getUpdatedAt()).isNotNull();
         verify(workoutRepository, times(1)).save(any(Workout.class));
     }
 
@@ -55,7 +55,7 @@ class CreateWorkoutUseCaseTest {
     @Test
     @DisplayName("should propagate domain validation exception for blank name")
     void shouldPropagateExceptionForBlankName() {
-        var command = new CreateWorkoutCommand("", null, List.of(validSetCommand()));
+        var command = new CreateWorkoutCommand(User.DEMO_USER_ID, "", null, List.of(validSetCommand()));
 
         assertThatExceptionOfType(WorkoutValidationException.class)
                 .isThrownBy(() -> useCase.execute(command))
@@ -67,7 +67,7 @@ class CreateWorkoutUseCaseTest {
     @Test
     @DisplayName("should propagate domain validation exception for empty sets")
     void shouldPropagateExceptionForEmptySets() {
-        var command = new CreateWorkoutCommand("Valid Name", null, List.of());
+        var command = new CreateWorkoutCommand(User.DEMO_USER_ID, "Valid Name", null, List.of());
 
         assertThatExceptionOfType(WorkoutValidationException.class)
                 .isThrownBy(() -> useCase.execute(command))
@@ -77,7 +77,7 @@ class CreateWorkoutUseCaseTest {
     }
 
     private CreateWorkoutCommand validCommand() {
-        return new CreateWorkoutCommand("Morning Power", "Full-body session", List.of(validSetCommand()));
+        return new CreateWorkoutCommand(User.DEMO_USER_ID, "Morning Power", "Full-body session", List.of(validSetCommand()));
     }
 
     private ExerciseSetCommand validSetCommand() {

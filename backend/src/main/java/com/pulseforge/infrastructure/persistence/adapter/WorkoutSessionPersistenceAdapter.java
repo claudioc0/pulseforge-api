@@ -9,8 +9,8 @@ import com.pulseforge.infrastructure.persistence.repository.SpringDataWorkoutSes
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 @Component
 public class WorkoutSessionPersistenceAdapter implements WorkoutSessionRepository {
@@ -26,6 +26,7 @@ public class WorkoutSessionPersistenceAdapter implements WorkoutSessionRepositor
     public WorkoutSession save(WorkoutSession session) {
         WorkoutSessionEntity entity = new WorkoutSessionEntity(
                 session.getId(),
+                session.getUserId(),
                 session.getWorkoutId(),
                 session.getWorkoutName(),
                 session.getDurationSeconds(),
@@ -49,16 +50,8 @@ public class WorkoutSessionPersistenceAdapter implements WorkoutSessionRepositor
 
     @Override
     @Transactional(readOnly = true)
-    public List<WorkoutSession> findAllOrderByCompletedAtDesc() {
-        return repository.findAllByOrderByCompletedAtDesc().stream()
-                .map(this::toDomain)
-                .toList();
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<WorkoutSession> findSince(Instant since) {
-        return repository.findByCompletedAtGreaterThanEqualOrderByCompletedAtDesc(since).stream()
+    public List<WorkoutSession> findAllByUserIdOrderByCompletedAtDesc(UUID userId) {
+        return repository.findAllByUserIdOrderByCompletedAtDesc(userId).stream()
                 .map(this::toDomain)
                 .toList();
     }
@@ -74,6 +67,7 @@ public class WorkoutSessionPersistenceAdapter implements WorkoutSessionRepositor
                 .toList();
         return WorkoutSession.reconstitute(
                 entity.getId(),
+                entity.getUserId(),
                 entity.getWorkoutId(),
                 entity.getWorkoutName(),
                 entity.getDurationSeconds(),

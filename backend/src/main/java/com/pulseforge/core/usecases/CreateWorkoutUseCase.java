@@ -9,9 +9,6 @@ import com.pulseforge.core.usecases.ports.WorkoutRepository;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Core use case: orchestrates the creation of a new workout.
- */
 public final class CreateWorkoutUseCase implements CreateWorkoutInputPort {
 
     private final WorkoutRepository workoutRepository;
@@ -23,9 +20,10 @@ public final class CreateWorkoutUseCase implements CreateWorkoutInputPort {
     @Override
     public Workout execute(CreateWorkoutCommand command) {
         Objects.requireNonNull(command, "command must not be null");
+        Objects.requireNonNull(command.userId(), "command.userId must not be null");
 
         List<ExerciseSet> sets = mapToExerciseSets(command.sets());
-        Workout workout = Workout.create(command.name(), command.description(), sets);
+        Workout workout = Workout.create(command.userId(), command.name(), command.description(), sets);
 
         return workoutRepository.save(workout);
     }
