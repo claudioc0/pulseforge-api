@@ -11,6 +11,38 @@
 
 **PulseForge** é uma aplicação Full-Stack para **gestão de fichas de treino, execução de sessões ao vivo e acompanhamento de sobrecarga progressiva**, construída como projeto de engenharia em **Clean Architecture** no backend (**Spring Boot 3 / Java 21**) e interface *Studio Dark* reativa no frontend (**Angular 19 + Signals + Tailwind CSS**).
 
+![Dashboard do PulseForge com fichas de treino, recorde pessoal, consistência e volume semanal](docs/screenshots/02-dashboard.png)
+
+---
+
+## Telas da Aplicação
+
+### Acesso e Modo Demo
+![Tela de login com acesso em um clique ao modo demo](docs/screenshots/01-login.png)
+
+### Construtor de Rotinas
+![Edição de uma ficha com catálogo de exercícios filtrável e volume total](docs/screenshots/05-construtor.png)
+
+### Treino Ao Vivo
+![Modo ao vivo com cronômetro de descanso e ajuste de carga](docs/screenshots/06-treino-ao-vivo.png)
+
+### Detecção de Novos PRs
+![Aviso de novos recordes pessoais após concluir a sessão](docs/screenshots/07-novo-pr.png)
+
+### Histórico de Sessões
+![Matriz de consistência de 90 dias e sessões recentes](docs/screenshots/03-historico.png)
+
+### Recordes Pessoais
+![Ranking de exercícios por 1RM estimado](docs/screenshots/04-recordes.png)
+
+### Versão Mobile
+
+<p align="center">
+  <img src="docs/screenshots/08-mobile-dashboard.png" alt="Dashboard no celular" width="300">
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/09-mobile-recordes.png" alt="Recordes pessoais no celular" width="300">
+</p>
+
 ---
 
 ## Funcionalidades do Produto
